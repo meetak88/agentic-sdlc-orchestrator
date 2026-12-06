@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+
+# Build output
+target/
+
+# Orchestrator run workspaces / state
+runs/
+
+# Local databases and logs
+*.mv.db
+*.trace.db
+*.log
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
