@@ -1,0 +1,5 @@
+Build a URL shortener service. Users can create a short link for a long URL (optionally with a custom
+alias), are redirected when they open the short link, can see click analytics (total clicks, clicks per
+day, top referrers, unique visitors) and can delete a link. Provide a health endpoint. Raw visitor IP
+addresses must not be stored. Redirect p95 latency must stay under 50 ms on a single node; codes are
+7 characters.

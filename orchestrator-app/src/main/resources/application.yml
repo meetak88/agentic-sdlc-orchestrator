@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: orchestrator
+  datasource:
+    url: jdbc:h2:file:./runs/db/orchestrator
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  ai:
+    # default profile "mock": no model provider is configured at all
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    chat:
+      client:
+        enabled: false
+  profiles:
+    default: mock
+
+# nothing leaves the machine unless the "real" profile is active
+management:
+  tracing:
+    export:
+      enabled: false
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  logging:
+    export:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+sdlc:
+  home: .
+  runs-dir: runs
+  build-offline: false

@@ -1,0 +1,18 @@
+{
+  "title": "Make links more secure",
+  "summary": "MOCK: the request has no threat model and no measurable target.",
+  "functional": [{"id": "FR-1", "text": "Reduce the security risk of short links (scope to be confirmed)"}],
+  "nonFunctional": [],
+  "acceptance": [{"id": "AC-1", "covers": ["FR-1"], "text": "To be defined once the scope is confirmed"}],
+  "assumptions": [
+    {"id": "A-1", "key": "threat_scope", "question": "Which threats are in scope?", "defaultValue": "Reject private, loopback and link-local targets", "impact": "high"},
+    {"id": "A-2", "key": "authentication", "question": "Must creating or deleting a link require authentication?", "defaultValue": "No authentication added", "impact": "high"},
+    {"id": "A-3", "key": "code_length", "question": "Must codes be longer to resist guessing?", "defaultValue": "Keep 7 characters", "impact": "medium"}
+  ],
+  "openQuestions": [
+    "Who is the attacker: anonymous creators, people guessing codes, or people clicking links?",
+    "Which compliance controls apply?",
+    "Is breaking existing API clients acceptable?"
+  ],
+  "outOfScope": []
+}

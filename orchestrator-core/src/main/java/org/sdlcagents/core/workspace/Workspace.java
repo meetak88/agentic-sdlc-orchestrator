@@ -88,17 +88,38 @@ public final class Workspace {
         }
     }
 
+    void delete(String relative) {
+        try {
+            Files.deleteIfExists(resolve(relative));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** Workspace-relative paths of all files, excluding build output and local databases. */
     public List<String> listFiles() {
         List<String> out = new ArrayList<>();
         if (!Files.isDirectory(root)) {
             return out;
         }
-        try (Stream<Path> walk = Files.walk(root)) {
-            walk.filter(p -> Files.isRegularFile(p)).forEach(p -> {
-                String rel = root.relativize(p).toString().replace('\\', '/');
-                if (!ignored(rel)) {
-                    out.add(rel);
+        // target/ is not descended into: a Maven build may be changing it while another stage lists files
+        try {
+            Files.walkFileTree(root, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    if (!dir.equals(root) && dir.getFileName().toString().equals("target")) {
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    String rel = root.relativize(file).toString().replace('\\', '/');
+                    if (!ignored(rel)) {
+                        out.add(rel);
+                    }
+                    return FileVisitResult.CONTINUE;
                 }
             });
         } catch (IOException e) {

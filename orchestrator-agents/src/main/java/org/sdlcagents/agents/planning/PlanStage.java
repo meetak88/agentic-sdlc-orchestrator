@@ -6,6 +6,7 @@ import java.util.TreeSet;
 
 import org.sdlcagents.core.approval.ApprovalRequest;
 import org.sdlcagents.core.graph.PlanTask;
+import org.sdlcagents.core.graph.StageAgent;
 import org.sdlcagents.core.graph.StageDefinition;
 import org.sdlcagents.core.policy.PolicyEngine;
 
@@ -18,7 +19,7 @@ public final class PlanStage {
     }
 
     /** The caller adds the dependencies (normally {@code design}) and builds. */
-    public static StageDefinition.Builder builder(PlannerAgent planner, PolicyEngine policy) {
+    public static StageDefinition.Builder builder(StageAgent planner, PolicyEngine policy) {
         return StageDefinition.builder("plan", planner)
                 .usesInputs(true)
                 .maxRetries(2)

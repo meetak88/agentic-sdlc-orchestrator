@@ -1,0 +1,42 @@
+// MOCK TEMPLATE: written by the mock model of the agentic SDLC demo, not by an LLM.
+package org.sdlcagents.urlshortener;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class LinkServiceTest {
+
+    @Test
+    void codesAreSevenBase62Characters() {
+        CodeGenerator generator = new CodeGenerator();
+        for (int i = 0; i < 100; i++) {
+            assertTrue(generator.next().matches("[0-9A-Za-z]{7}"));
+        }
+    }
+
+    @Test
+    void onlyHttpAndHttpsUrlsWithAHostAreValid() {
+        UrlValidator validator = new UrlValidator();
+        assertTrue(validator.isValid("https://example.com/a?b=c"));
+        assertTrue(validator.isValid("http://example.com"));
+        assertFalse(validator.isValid("ftp://example.com"));
+        assertFalse(validator.isValid("javascript:alert(1)"));
+        assertFalse(validator.isValid("https://user@example.com"));
+        assertFalse(validator.isValid("not a url"));
+        assertFalse(validator.isValid(""));
+    }
+
+    @Test
+    void rateLimitIsPerClientAndPerMinute() {
+        RateLimitFilter filter = new RateLimitFilter(2);
+        assertTrue(filter.allow("a", 0));
+        assertTrue(filter.allow("a", 1));
+        assertFalse(filter.allow("a", 2));
+        assertTrue(filter.allow("b", 2));
+        assertTrue(filter.allow("a", 60_000));
+        assertEquals(7, CodeGenerator.LENGTH);
+    }
+}

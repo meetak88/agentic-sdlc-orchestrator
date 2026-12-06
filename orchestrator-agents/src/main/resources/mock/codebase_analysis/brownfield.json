@@ -1,0 +1,5 @@
+{
+  "summary": "MOCK: expiry touches the entity, service, controller and error handling; the alias check is missing in LinkService.create.",
+  "impactedFiles": ["src/main/java/org/sdlcagents/urlshortener/Link.java", "src/main/java/org/sdlcagents/urlshortener/LinkService.java", "src/main/java/org/sdlcagents/urlshortener/LinkController.java", "src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java", "src/main/resources/application.yml", "openapi.yaml"],
+  "risks": ["Cached links must be re-checked for expiry", "The new column must be nullable for existing rows"]
+}

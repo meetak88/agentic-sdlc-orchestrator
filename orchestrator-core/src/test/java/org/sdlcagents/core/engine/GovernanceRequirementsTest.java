@@ -8,17 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.sdlcagents.core.approval.ApprovalDecision;
-import org.sdlcagents.core.approval.ApprovalGateway;
-import org.sdlcagents.core.approval.ApprovalRequest;
-import org.sdlcagents.core.audit.AuditEvent;
-import org.sdlcagents.core.audit.AuditVerifier;
 import org.sdlcagents.core.context.StageException;
 import org.sdlcagents.core.context.TransientStageException;
 import org.sdlcagents.core.graph.GateResult;
@@ -33,6 +27,7 @@ import org.sdlcagents.core.workspace.Edit;
  * One end-to-end test per governance requirement in CLAUDE.md, run through the engine with fake
  * agents. Edge cases are covered by the focused test classes.
  */
+/* Requirements 4 and 7 are tested against H2 in orchestrator-app (H2GovernanceTest). */
 class GovernanceRequirementsTest {
 
     @TempDir
@@ -96,31 +91,6 @@ class GovernanceRequirementsTest {
     }
 
     @Test
-    void requirement4_humanCheckpointPausesAndResumeReusesCompletedWork() {
-        Harness h = new Harness(tmp);
-        StageGraph first = approvalGraph(h);
-        assertEquals(RunStatus.AWAITING_APPROVAL, h.run(first, "req"));
-        assertEquals(0, h.calls("implement"));
-
-        new ApprovalGateway(Harness.RUN_ID, h.approvalStore)
-                .decidePending("design_approval", ApprovalDecision.APPROVED, "tech-lead", "ok");
-
-        assertEquals(RunStatus.COMPLETED, h.run(approvalGraph(h), "req"));
-        assertEquals(1, h.calls("design"));
-        assertEquals(1, h.calls("plan"));
-        assertEquals(1, h.calls("implement"));
-    }
-
-    private static StageGraph approvalGraph(Harness h) {
-        return new StageGraph()
-                .add(h.simple("design").build())
-                .add(h.simple("plan", "design")
-                        .approval((c, out) -> Optional.of(new ApprovalRequest("design_approval", "the plan")))
-                        .build())
-                .add(h.simple("implement", "plan").build());
-    }
-
-    @Test
     void requirement5_retriesFallbackRollbackAndKillSwitch() throws Exception {
         Harness h = new Harness(tmp);
         Files.createDirectories(h.workspaceDir());
@@ -168,20 +138,6 @@ class GovernanceRequirementsTest {
         assertEquals(1, h.count("policy_block"));
         assertFalse(Files.exists(h.workspaceDir().resolve("Ok.java")), "nothing from the edit set is written");
         assertFalse(Files.exists(h.workspaceDir().resolve("Bad.java")));
-    }
-
-    @Test
-    void requirement7_auditLogIsHashChainedAndTamperingIsDetected() {
-        Harness h = new Harness(tmp);
-        h.run(new StageGraph().add(h.simple("design").build()), "req");
-        assertTrue(AuditVerifier.verify(h.events()).valid());
-
-        AuditEvent o = h.events().get(1);
-        h.auditStore.replace(Harness.RUN_ID, 1, new AuditEvent(o.seq(), o.timestamp(), o.runId(), o.type(),
-                o.stage(), "intruder", o.dataJson(), o.prevHash(), o.hash()));
-
-        assertFalse(AuditVerifier.verify(h.events()).valid());
-        assertEquals(o.seq(), AuditVerifier.verify(h.events()).brokenAtSeq());
     }
 
     @Test

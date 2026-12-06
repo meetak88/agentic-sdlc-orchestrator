@@ -1,0 +1,7 @@
+{
+  "notes": "MOCK: contract and readme for v1.",
+  "edits": [
+    {"path": "openapi.yaml", "op": "CREATE", "contentTemplate": "v1/openapi.yaml"},
+    {"path": "README.md", "op": "CREATE", "contentTemplate": "v1/README.md"}
+  ]
+}

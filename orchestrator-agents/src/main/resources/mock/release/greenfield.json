@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "highlights": ["MOCK: create, redirect, analytics, delete and health", "Hashed visitor addresses only"],
+  "rollbackPlan": "First release: remove the deployment; no existing data is affected.",
+  "risks": ["Rate limit and cache are per instance", "No authentication"]
+}

@@ -1,0 +1,15 @@
+{
+  "overview": "MOCK: one Spring Boot service with a web layer, a service layer and JPA repositories over H2.",
+  "components": [
+    {"name": "LinkController", "responsibility": "Create, read, stats, delete, health", "covers": ["FR-1", "FR-3", "FR-4", "FR-5"]},
+    {"name": "RedirectController", "responsibility": "302 redirect and click recording", "covers": ["FR-2"]},
+    {"name": "LinkService", "responsibility": "Codes, aliases, cache, hashed click analytics", "covers": ["FR-1", "FR-2", "FR-3", "FR-4"]}
+  ],
+  "apiChanges": ["New API as described in openapi.yaml"],
+  "dataChanges": ["V1: tables link and click_event"],
+  "decisions": [
+    {"decision": "302 rather than 301", "reason": "Every click must reach the service to be counted", "alternatives": ["301"]},
+    {"decision": "Spring simple cache for lookups", "reason": "Redirect latency without another library", "alternatives": ["Caffeine", "Redis"]}
+  ],
+  "risks": ["Rate limit and cache are per instance"]
+}

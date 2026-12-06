@@ -20,10 +20,12 @@ import org.sdlcagents.core.context.TransientStageException;
 import org.sdlcagents.core.context.WorkflowContext;
 import org.sdlcagents.core.graph.Gate;
 import org.sdlcagents.core.graph.GateResult;
+import org.sdlcagents.core.graph.StageAgent;
 import org.sdlcagents.core.graph.StageDefinition;
 import org.sdlcagents.core.graph.StageGraph;
 import org.sdlcagents.core.json.CanonicalJson;
 import org.sdlcagents.core.metrics.RunMetrics;
+import org.sdlcagents.core.workspace.GuardedWriter;
 
 /**
  * Runs one stage under governance:
@@ -147,11 +149,7 @@ final class StageExecutor {
             attempts[0]++;
             metrics.attempt();
             ctx.forgetDecisions(name);
-            startFromCleanWorkspace(name);
-            Map<String, Object> out = stage.agent().run(ctx);
-            if (out == null) {
-                out = new LinkedHashMap<>();
-            }
+            Map<String, Object> out = runInStage(name, stage.agent());
             ctx.putOutput(name, out);
             checkExitGates(stage);
             return out;
@@ -198,11 +196,7 @@ final class StageExecutor {
         ctx.services().metrics().fallback();
         ctx.services().audit().record("stage_fallback", name, Map.of("reason", attempted.error()));
         try {
-            startFromCleanWorkspace(name);
-            Map<String, Object> out = stage.fallback().run(ctx);
-            if (out == null) {
-                out = new LinkedHashMap<>();
-            }
+            Map<String, Object> out = runInStage(name, stage.fallback());
             ctx.putOutput(name, out);
             checkExitGates(stage);
             return new Attempted(out, null, false, attempted.attempts());
@@ -211,18 +205,41 @@ final class StageExecutor {
         }
     }
 
+    /** Runs an agent on a clean slate and attributes its writes to the stage. */
+    private Map<String, Object> runInStage(String name, StageAgent agent) throws Exception {
+        GuardedWriter writer = ctx.services().writer();
+        if (writer == null) {
+            Map<String, Object> out = agent.run(ctx);
+            return out == null ? new LinkedHashMap<>() : out;
+        }
+        undoEarlierWrites(name, writer);
+        writer.enterStage(name);
+        try {
+            Map<String, Object> out = agent.run(ctx);
+            return out == null ? new LinkedHashMap<>() : out;
+        } finally {
+            writer.leaveStage();
+        }
+    }
+
     /**
-     * The code-writing stage ({@link EngineSettings#rollbackAnchor()}) always starts from the baseline,
-     * so edits left by an earlier attempt (retry, Dev/Test loop, fallback) cannot conflict with the new
-     * ones or count twice against the change-size limits.
+     * Before a stage runs (again), what an earlier attempt wrote is undone, so it cannot conflict with
+     * the new edits or count twice against the change-size limits. The code-writing stage
+     * ({@link EngineSettings#rollbackAnchor()}) goes back to the baseline; any other writing stage
+     * (docs, tests) only loses its own writes, so the code it describes stays.
      */
-    private void startFromCleanWorkspace(String name) {
-        if (!name.equals(settings.rollbackAnchor()) || ctx.services().writer() == null) {
+    private void undoEarlierWrites(String name, GuardedWriter writer) {
+        if (name.equals(settings.rollbackAnchor())) {
+            if (writer.resetToBaseline()) {
+                ctx.services().audit().record("workspace_reset", name,
+                        Map.of("reason", "re-running from the baseline snapshot"));
+            }
             return;
         }
-        if (ctx.services().writer().resetToBaseline()) {
+        List<String> restored = writer.revertStage(name);
+        if (!restored.isEmpty()) {
             ctx.services().audit().record("workspace_reset", name,
-                    Map.of("reason", "re-running from the baseline snapshot"));
+                    Map.of("reason", "undoing this stage's earlier writes", "files", restored));
         }
     }
 

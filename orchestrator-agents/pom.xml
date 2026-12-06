@@ -14,6 +14,21 @@
     <name>orchestrator-agents</name>
     <description>SDLC agents (Spring AI ChatClient + structured output) and the deterministic mock ChatModel</description>
 
+    <build>
+        <plugins>
+            <!-- lets "mvnw -o" keep the nested builds of generated code offline too -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <sdlc.build.offline>offline=${settings.offline}</sdlc.build.offline>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
     <dependencies>
         <dependency>
             <groupId>org.sdlcagents</groupId>

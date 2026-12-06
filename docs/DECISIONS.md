@@ -112,3 +112,47 @@ Each entry: the decision, the alternatives considered, and why.
 - **Alternatives:** let the orchestrator silently add the missing protected paths.
 - **Why:** the human approves what the plan says. Adding grants behind the planner's back would widen the approval without anyone proposing it. Dependencies cannot be derived from file names, so an omitted one is still blocked at write time.
 - **Brownfield:** the mock plan changes no `pom.xml` and adds no dependency, because expiry and the alias fix need none. It declares the migration and `application.yml`.
+
+## D15 — Workflow state, approvals, audit and change journal in H2 via JPA (Phase 2)
+
+- **Decision:** the app implements the four core store interfaces with Spring Data JPA. The snapshot is one JSON document per run; audit rows, approvals and change entries are relational. The default database is a file under `runs/db/`. The audit repository exposes only insert and read methods.
+- **Alternatives:** map every field of the context to tables; keep the change log as files in the run directory.
+- **Why:** the core stays free of persistence code, and the snapshot is only ever read whole. The change journal also keeps the previous text of each write, which is what makes a per-stage undo possible after a restart.
+- **Tests:** requirements 4 and 7 moved from the in-memory versions to `H2GovernanceTest`; `RestartTest` carries one run across four application contexts on a file database.
+
+## D16 — "Reset before re-run" undoes only the stage's own writes (Phase 2)
+
+- **Decision:** before a re-run, `implement` restores the baseline (D11). Any other writing stage (docs, tests) has only its own earlier writes undone, newest first, from the change journal.
+- **Alternatives:** restore the baseline for every writing stage.
+- **Why:** docs runs after `implement`. A literal baseline reset there would delete the code it documents. Undoing its own writes gives the same clean starting point for that stage.
+
+## D17 — Deterministic stages stay deterministic (Phase 2)
+
+- **Decision:** intake, clarify, tests and the security review call no model. The release checklist is computed from build, coverage, policy and change journal; the model only writes the release notes. The codebase scan is regex-based and the model only judges impact, restricted to files that exist.
+- **Alternatives:** let a model summarise test output or declare readiness.
+- **Why:** gates must rest on facts a model cannot talk its way around.
+
+## D18 — Mock answers are fixture files, code lives in templates (Phase 2)
+
+- **Decision:** `mock/<agent>/<scenario>.json` holds the reviewed answers. Code edits name template files, marked "MOCK TEMPLATE", so the generated product is readable and diffable as code. The copied `openapi.yaml` of v1 is unmarked. The brownfield starting point is v1 plus one `LinkService` with the planted alias bug.
+- **Alternatives:** code escaped inside JSON strings; generate code from Java string builders.
+- **Why:** reviewability. The templates are compiled and tested by the scenario tests through the real Maven build.
+- **Ambiguous text:** the scenario uses "Make links more secure" from CLAUDE.md, not the reference's "Make the short links safer and faster."
+
+## D19 — Resilience around the real model: retry, circuit breaker, visible fallback (Phase 2)
+
+- **Decision:** `ResilientChatModel` makes up to 3 attempts, each counted by a circuit breaker, then answers from the mock. The Anthropic SDK's own retries are switched off. Every fallback is written to the audit log (`llm_fallback`) and counted in the run metrics.
+- **Alternatives:** fail the stage when the provider is down; leave the SDK retries on.
+- **Why:** CLAUDE.md asks for the fallback. Stacked retries would multiply attempts, and a silent fallback would pass canned output off as the model's work.
+
+## D20 — Provider and exporter are wired by hand, only under `real` (Phase 2)
+
+- **Decision:** the default profile disables every Spring AI model and all telemetry export. Under `real`, the app builds its `ChatClient` from the auto-configured `AnthropicChatModel`, and adds a Langfuse OTLP exporter only when both keys are present. Keys come from the environment. The model defaults to `claude-opus-5-5` (override with `SDLC_MODEL`); no temperature is sent.
+- **Alternatives:** register the resilient wrapper as a second `ChatModel` bean.
+- **Why:** a second bean makes injection ambiguous. Span tags (`workflowId`, `stage`, `agent`) are copied to model-call spans by an observation filter.
+
+## D21 — Builds of generated code run in a child process without credentials (Phase 2)
+
+- **Decision:** `TestAgent` and release readiness run the repository's Maven wrapper on the run workspace. Environment variables whose names look like credentials are removed from the child. `mvnw -o` on this repository makes the nested builds of the tests offline too.
+- **Alternatives:** compile in-process; a container sandbox (ruled out: no Docker).
+- **Why:** generated code runs during its tests and must not read the API keys.

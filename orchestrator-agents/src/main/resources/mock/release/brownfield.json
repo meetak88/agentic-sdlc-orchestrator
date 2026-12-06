@@ -1,0 +1,6 @@
+{
+  "version": "1.1.0",
+  "highlights": ["MOCK: optional link expiry with HTTP 410", "Fixed: a taken alias now returns 409 alias_conflict"],
+  "rollbackPlan": "Redeploy 1.0.0; the added column is nullable and ignored by it.",
+  "risks": ["Expired rows are not purged"]
+}

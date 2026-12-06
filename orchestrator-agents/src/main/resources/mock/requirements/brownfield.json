@@ -1,0 +1,20 @@
+{
+  "title": "Link expiry and alias collision fix",
+  "summary": "MOCK: optional expiry plus a bug fix, backward compatible.",
+  "functional": [
+    {"id": "FR-1", "text": "Links may expire: ttl_seconds from 60 seconds to 365 days; expires_at is returned"},
+    {"id": "FR-2", "text": "An expired link returns 410 and is not counted as a click"},
+    {"id": "FR-3", "text": "A taken custom alias returns 409 alias_conflict instead of 500"}
+  ],
+  "nonFunctional": [{"id": "NFR-1", "text": "Existing clients and data keep working"}],
+  "acceptance": [
+    {"id": "AC-1", "covers": ["FR-1"], "text": "ttl outside the range returns 400"},
+    {"id": "AC-2", "covers": ["FR-2"], "text": "An expired link returns 410, also after a cache hit"},
+    {"id": "AC-3", "covers": ["FR-3"], "text": "Creating the same alias twice returns 409"}
+  ],
+  "assumptions": [
+    {"id": "A-1", "key": "expired_stats", "question": "Are stats of expired links still visible?", "defaultValue": "Yes", "impact": "low"}
+  ],
+  "openQuestions": [],
+  "outOfScope": ["Purging expired links"]
+}

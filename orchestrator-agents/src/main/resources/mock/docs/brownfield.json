@@ -1,0 +1,7 @@
+{
+  "notes": "MOCK: contract and readme for v1.1.",
+  "edits": [
+    {"path": "openapi.yaml", "op": "REPLACE", "findTemplate": "v1/openapi.yaml", "contentTemplate": "v2/openapi.yaml"},
+    {"path": "README.md", "op": "REPLACE", "findTemplate": "v1/README.md", "contentTemplate": "v2/README.md"}
+  ]
+}

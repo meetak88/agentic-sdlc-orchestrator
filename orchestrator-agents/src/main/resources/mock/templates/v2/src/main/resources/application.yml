@@ -1,0 +1,23 @@
+# MOCK TEMPLATE: written by the mock model of the agentic SDLC demo, not by an LLM.
+spring:
+  datasource:
+    url: jdbc:h2:mem:shortener
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  cache:
+    type: simple
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+shortener:
+  base-url: http://localhost:8080
+  ip-salt: ${SHORTENER_IP_SALT:}
+  rate-limit-per-minute: 60
+  min-ttl-seconds: 60
+  max-ttl-seconds: 31536000

@@ -1,0 +1,23 @@
+{
+  "notes": "MOCK: URL shortener v1 from reviewed templates.",
+  "edits": [
+    {"path": "pom.xml", "op": "CREATE", "contentTemplate": "v1/pom.xml"},
+    {"path": "src/main/resources/application.yml", "op": "CREATE", "contentTemplate": "v1/src/main/resources/application.yml"},
+    {"path": "src/main/resources/db/migration/V1__create_links.sql", "op": "CREATE", "contentTemplate": "v1/src/main/resources/db/migration/V1__create_links.sql"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/Link.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/Link.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/ClickEvent.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/ClickEvent.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/LinkRepository.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/LinkRepository.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/ClickEventRepository.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/ClickEventRepository.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/LinkService.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/LinkService.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/UrlValidator.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/UrlValidator.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/CacheConfig.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/CacheConfig.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/LinkController.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/LinkController.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/RedirectController.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/RedirectController.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java", "op": "CREATE", "contentTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java"},
+    {"path": "src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java", "op": "CREATE", "contentTemplate": "v1/src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java"},
+    {"path": "src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java", "op": "CREATE", "contentTemplate": "v1/src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java"}
+  ]
+}

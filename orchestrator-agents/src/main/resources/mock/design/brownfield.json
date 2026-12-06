@@ -1,0 +1,15 @@
+{
+  "overview": "MOCK: add a nullable expiry column, check it on every resolve, and check aliases before insert.",
+  "components": [
+    {"name": "Link + V2 migration", "responsibility": "Store expires_at", "covers": ["FR-1"]},
+    {"name": "LinkService", "responsibility": "Validate ttl, re-check expiry after cache hits, reject taken aliases", "covers": ["FR-1", "FR-2", "FR-3"]},
+    {"name": "ApiExceptionHandler", "responsibility": "410 and 409 responses", "covers": ["FR-2", "FR-3"]}
+  ],
+  "apiChanges": ["Optional ttl_seconds in create; expires_at in responses; 410 for expired links"],
+  "dataChanges": ["V2: nullable column link.expires_at"],
+  "decisions": [
+    {"decision": "Check expiry outside the cached method", "reason": "A cached entry can outlive its expiry", "alternatives": ["Time-based cache eviction"]},
+    {"decision": "Keep the unique constraint as the final alias guard", "reason": "Two requests can pass the existence check together", "alternatives": ["Locking"]}
+  ],
+  "risks": ["Expired rows accumulate"]
+}

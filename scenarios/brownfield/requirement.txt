@@ -1,0 +1,6 @@
+Enhancement + bug fix for the existing URL shortener.
+(1) Links can optionally expire: the client may pass ttl_seconds (60 seconds to 365 days) when creating a
+link. An expired link returns HTTP 410 Gone and is not counted as a click. The API returns expires_at.
+(2) BUG: creating a link with a custom alias that already exists returns HTTP 500. It must return
+409 Conflict with error code alias_conflict.
+Existing clients and existing data must keep working (backward compatible, no downtime migration).

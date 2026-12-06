@@ -1,0 +1,28 @@
+{
+  "title": "URL shortener v1",
+  "summary": "MOCK: create, resolve, analyse and delete short links.",
+  "functional": [
+    {"id": "FR-1", "text": "Create a short link with a random 7-character code or a custom alias"},
+    {"id": "FR-2", "text": "Redirect a short link with 302 and record the click"},
+    {"id": "FR-3", "text": "Show click analytics: total, per day, top referrers, unique visitors"},
+    {"id": "FR-4", "text": "Delete a link"},
+    {"id": "FR-5", "text": "Expose a health endpoint"}
+  ],
+  "nonFunctional": [
+    {"id": "NFR-1", "text": "Raw visitor addresses are never stored"},
+    {"id": "NFR-2", "text": "Redirect p95 latency under 50 ms on a single node"}
+  ],
+  "acceptance": [
+    {"id": "AC-1", "covers": ["FR-1"], "text": "POST returns 201 with a code; a taken alias returns 409"},
+    {"id": "AC-2", "covers": ["FR-2"], "text": "GET /{code} returns 302 with Location; unknown codes return 404"},
+    {"id": "AC-3", "covers": ["FR-3"], "text": "Stats reflect recorded clicks"},
+    {"id": "AC-4", "covers": ["FR-4"], "text": "DELETE returns 204 and the link no longer resolves"},
+    {"id": "AC-5", "covers": ["FR-5"], "text": "Health returns 200"}
+  ],
+  "assumptions": [
+    {"id": "A-1", "key": "auth", "question": "Is authentication required?", "defaultValue": "No authentication in v1", "impact": "medium"},
+    {"id": "A-2", "key": "rate_limit", "question": "How much link creation per client?", "defaultValue": "60 per minute", "impact": "low"}
+  ],
+  "openQuestions": [],
+  "outOfScope": ["User accounts", "Deployment"]
+}
