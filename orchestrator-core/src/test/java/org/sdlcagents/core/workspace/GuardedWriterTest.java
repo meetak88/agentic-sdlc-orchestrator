@@ -75,13 +75,19 @@ class GuardedWriterTest {
     }
 
     @Test
-    void newDependencyIsWrittenOnlyAfterAGrant() {
+    void newDependencyNeedsBothThePomGrantAndTheDependencyGrant() {
         List<Edit> edits = List.of(Edit.replace("pom.xml", "</dependencies>",
                 dep("com.example", "left-pad") + "</dependencies>", "T2"));
         PolicyViolationException e = assertThrows(PolicyViolationException.class, () -> writer.apply("T2", edits));
-        assertEquals("SUP-001", e.findings().get(0).rule());
+        assertEquals(List.of("CHG-003", "SUP-001"), e.findings().stream().map(f -> f.rule()).toList());
 
         writer.grant(Set.of(), Set.of("com.example:left-pad"), "tech-lead");
+        e = assertThrows(PolicyViolationException.class, () -> writer.apply("T2", edits));
+        assertEquals(List.of("CHG-003"), e.findings().stream().map(f -> f.rule()).toList(),
+                "pom.xml is a protected path in its own right");
+        assertFalse(ws.read("pom.xml").contains("left-pad"));
+
+        writer.grant(Set.of("pom.xml"), Set.of(), "tech-lead");
         writer.apply("T2", edits);
         assertTrue(ws.read("pom.xml").contains("left-pad"));
     }

@@ -1,6 +1,7 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.1",
   "owner": "platform-security@example.com",
+  "notes": "Rules SEC-001..SEC-007 and CMP-001..CMP-002 come from the reference (Python) policy and are kept for comparison; those with include *.py do not apply to Java code. JSEC-* rules cover the Java product. Globs use fnmatch semantics: * also matches '/'.",
   "autonomy": {
     "description": "Agents may read anything in the workspace, write only via validated edit sets, and never merge/deploy. High-impact actions need a named human approver.",
     "agent_may": ["read workspace", "propose edits", "apply validated edits", "run tests", "write docs"],
@@ -8,7 +9,13 @@
     "agent_never": ["push to main", "deploy", "change policy", "edit CI/CD", "add unapproved dependencies"]
   },
   "change_control": {
-    "protected_paths": ["shortener/storage.py", "shortener/config.py"],
+    "protected_paths": [
+      "shortener/storage.py", "shortener/config.py",
+      "pom.xml", "*/pom.xml",
+      "application.yml", "*/application.yml",
+      "db/migration/*", "*/db/migration/*",
+      "SecurityConfig.java", "*/SecurityConfig.java"
+    ],
     "forbidden_paths": [".git/*", ".github/*", "policy/*", "*.pem", "*.key", ".env"],
     "max_changed_lines_per_run": 900,
     "max_files_per_run": 25
@@ -17,7 +24,7 @@
   "rules": [
     {"id": "SEC-001", "category": "security", "severity": "block",
      "pattern": "(?i)(api[_-]?key|secret|password|passwd|token)\\s*[:=]\\s*[\"'][A-Za-z0-9_\\-]{12,}[\"']",
-     "message": "hard-coded secret", "exclude": ["tests/*"]},
+     "message": "hard-coded secret", "exclude": ["tests/*", "src/test/**", "*/src/test/**"]},
     {"id": "SEC-002", "category": "security", "severity": "block",
      "pattern": "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----", "message": "private key material"},
     {"id": "SEC-003", "category": "security", "severity": "block",
@@ -37,6 +44,26 @@
      "include": ["*.py"]},
     {"id": "CMP-002", "category": "compliance", "severity": "warn",
      "pattern": "(?i)log\\w*\\.(info|debug|warning)\\([^)]*(target_url|client_ip)",
-     "message": "possible PII / full URL in logs", "include": ["shortener/*.py"]}
+     "message": "possible PII / full URL in logs", "include": ["shortener/*.py"]},
+
+    {"id": "JSEC-001", "category": "security", "severity": "block",
+     "pattern": "\\bRuntime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\(|\\bProcessBuilder\\b",
+     "message": "OS command execution (Runtime.exec / ProcessBuilder)", "include": ["*.java"]},
+    {"id": "JSEC-002", "category": "security", "severity": "block",
+     "pattern": "\\bSystem\\s*\\.\\s*exit\\s*\\(|\\bRuntime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*halt\\s*\\(",
+     "message": "System.exit / Runtime.halt kills the JVM: let the container manage the lifecycle", "include": ["*.java"]},
+    {"id": "JSEC-003", "category": "security", "severity": "block",
+     "pattern": "(?i)\\btrust_?all|InsecureTrustManagerFactory|NoopHostnameVerifier|ALLOW_ALL_HOSTNAME_VERIFIER|HostnameVerifier[^;]*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)\\s*->\\s*true\\b",
+     "message": "TLS verification disabled (trust-all certificates or hostname verifier that accepts everything)", "include": ["*.java"]},
+    {"id": "JSEC-004", "category": "security", "severity": "block",
+     "pattern": "(?i)\\b\\w*(?:password|passwd|pwd|secret|token|api_?key|credential)\\w*\\s*=\\s*\"(?!\\$\\{)[^\"\\s]{6,}\"",
+     "message": "hard-coded password or token: read it from the environment or a secret store",
+     "include": ["*.java"], "exclude": ["src/test/**", "*/src/test/**"]},
+    {"id": "JSEC-005", "category": "security", "severity": "block",
+     "pattern": "(?i)\"[^\"]*\\b(?:select\\b[^\"]*\\bfrom|insert\\s+into|update\\s+\\w+\\s+set|delete\\s+from)\\b[^\"]*\"\\s*\\+|\"[^\"]*\\bwhere\\b[^\"]*\"\\s*\\+|\\+\\s*\"[^\"]*\\bwhere\\b",
+     "message": "SQL built by string concatenation (injection risk): use bind parameters", "include": ["*.java"]},
+    {"id": "JSEC-006", "category": "security", "severity": "block",
+     "pattern": "@CrossOrigin\\s*(?:$|\\(\\s*\\)|\\([^)]*\"\\*\")|\\ballowedOrigin(?:Pattern)?s\\s*\\([^)]*\"\\*\"",
+     "message": "CORS open to every origin (@CrossOrigin(\"*\") or bare @CrossOrigin): list the allowed origins", "include": ["*.java"]}
   ]
 }

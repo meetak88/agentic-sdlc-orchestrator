@@ -60,8 +60,23 @@ Each entry: the decision, the alternatives considered, and why.
 | Audit events store `data` as canonical JSON text | The hash then survives a round trip through H2 byte for byte. |
 | Dependency policy compares POM dependencies before and after; new ones need approval unless allow-listed or granted | The Python version scanned `requirements.txt`; in Java "new" has to be measured against the existing POM. |
 
-## D9 — `policy/policy.json` reused as-is (Phase 1) — OPEN
+## D9 — Java rules added to `policy/policy.json` (Phase 1) — RESOLVED
 
-- **Decision:** the reference policy file was copied unchanged, as CLAUDE.md instructs.
-- **Consequence:** its language-specific rules target Python (`*.py` includes, `shortener/storage.py` as a protected path, `tests/*` exclusion). Against the Java URL shortener only the language-neutral rules fire. The engine itself is policy-agnostic; adding Java rules is data, not code.
-- **Open question for the owner:** keep the file verbatim, or add Java equivalents (e.g. `Runtime.exec` / `ProcessBuilder`, string-built JDBC SQL, `ObjectInputStream`, raw client IP columns, protected `src/main/java/**/LinkRepository.java`, `src/test/*` exclusion)?
+- **Background:** the reference policy was copied unchanged, but its language-specific rules target Python (`*.py` includes, `shortener/storage.py` as a protected path, `tests/*` exclusion), so against the Java product only the language-neutral rules fired.
+- **Decision (owner, 2026-12-06):** keep the Python rules for reference and add Java equivalents, all with severity `block` and `include: ["*.java"]`:
+
+| Rule | Blocks |
+|---|---|
+| `JSEC-001` | OS command execution: `Runtime.getRuntime().exec(` and any `ProcessBuilder` |
+| `JSEC-002` | `System.exit(` / `Runtime.getRuntime().halt(` |
+| `JSEC-003` | Disabled TLS checks: `trustAll*`, `InsecureTrustManagerFactory`, `NoopHostnameVerifier`, `ALLOW_ALL_HOSTNAME_VERIFIER`, a `HostnameVerifier` lambda that returns `true` |
+| `JSEC-004` | Hard-coded passwords/tokens: an identifier containing password/passwd/pwd/secret/token/api key/credential assigned a string literal of 6+ characters (`${...}` placeholders allowed). Excludes `src/test/**` |
+| `JSEC-005` | SQL built by concatenation: a literal containing `SELECT…FROM` / `INSERT INTO` / `UPDATE … SET` / `DELETE FROM` / `WHERE` joined with `+` |
+| `JSEC-006` | CORS open to every origin: `@CrossOrigin("*")`, `@CrossOrigin(origins = … "*" …)`, bare `@CrossOrigin` (Spring's default allows all origins), `allowedOrigins("*")` / `allowedOriginPatterns("*")` |
+
+- **Protected paths (need approval):** `pom.xml`, `application.yml`, `db/migration/*`, `SecurityConfig.java`, each listed at the root and as `*/…`. The glob follows fnmatch, so `*` also crosses `/`; the pair covers any depth, and lookalikes such as `MySecurityConfig.java` or `application-test.yml` are not matched.
+- **Secrets exclusion:** `src/test/**` (and `*/src/test/**` for module directories) on `JSEC-004` and also on the reference `SEC-001`, which is language-neutral and would otherwise block test fixtures.
+- **Interpretation:** the request's `@CrossOrigin("")` and `/application.yml` were read as `@CrossOrigin("*")` and "application.yml at any depth" (markdown swallowed the asterisks).
+- **Consequence:** `pom.xml` is now protected in its own right, so adding a dependency needs two grants: the path grant (`CHG-003`) and the dependency grant (`SUP-001`). The plan approved at `design_approval` has to list both. Greenfield creation of `pom.xml` also goes through this approval.
+- **Alternatives:** replace the Python rules (rejected: the owner wants them kept for comparison); use a real static analyser such as Semgrep or SpotBugs (out of scope for the prototype, and recorded as the production path).
+- **Tests:** `JavaPolicyRulesTest` has positive and negative cases for each rule, the `src/test/**` exclusion, and every protected path and its lookalikes.
