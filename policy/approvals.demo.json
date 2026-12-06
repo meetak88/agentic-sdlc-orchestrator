@@ -1,0 +1,5 @@
+{
+  "_comment": "Standing approvals for unattended demo runs (--auto-approve). Each approval is recorded against the evidence of the run it is applied to, with the approver named below. design_approval also unlocks the protected paths and new dependencies that the approved plan lists (e.g. pom.xml and the Spring Boot starters in greenfield, pom.xml and any migration in brownfield), so implement can write them. clarify is deliberately not pre-approved: the ambiguous scenario must stop for a human.",
+  "design_approval": {"decision": "APPROVED", "approver": "demo-tech-lead", "note": "standing approval for unattended demo: plan, protected paths and new dependencies it lists"},
+  "release_approval": {"decision": "APPROVED", "approver": "demo-release-manager", "note": "standing approval for unattended demo (UAT)"}
+}

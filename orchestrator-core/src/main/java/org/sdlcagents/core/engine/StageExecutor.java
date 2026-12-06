@@ -68,6 +68,7 @@ final class StageExecutor {
             metrics.reused();
             audit.record("stage_reused", name, Map.of("fingerprint", fp, "reason", "inputs unchanged since last run"));
             ledger.record(name, prior);
+            reapplyGrants(stage);
             return StageStatus.SUCCEEDED;
         }
         boolean resumeApproval = prior != null && prior.status() == StageStatus.AWAITING_APPROVAL
@@ -225,7 +226,7 @@ final class StageExecutor {
                                  String fp, int attempts) {
         String name = stage.name();
         RunMetrics metrics = ctx.services().metrics();
-        String evidence = CanonicalJson.fingerprint(output);
+        String evidence = evidence(output, request);
         ApprovalRecord decision = ctx.services().approvals().request(request.checkpoint(), request.summary(), evidence);
         metrics.approval(decision.decision().name());
         Map<String, Object> data = new LinkedHashMap<>();
@@ -233,13 +234,20 @@ final class StageExecutor {
         data.put("decision", decision.decision().name());
         data.put("note", decision.note() == null ? "" : decision.note());
         data.put("evidence_hash", evidence);
+        data.put("grant_paths", request.grantPaths());
+        data.put("grant_dependencies", request.grantDependencies());
         String actor = decision.approver() == null ? "human" : decision.approver();
         ctx.services().audit().record("approval", name, actor, data);
 
         if (decision.decision() == ApprovalDecision.PENDING) {
             ctx.services().approvals().markPending(request.checkpoint(), name, evidence, request.summary());
+            String grants = "";
+            if (request.hasGrants()) {
+                grants = "Approving also allows writes to protected paths " + request.grantPaths()
+                        + " and the new dependencies " + request.grantDependencies() + ".\n\n";
+            }
             ctx.writeArtifact("approval_request_" + request.checkpoint() + ".md",
-                    "# Approval required: " + request.checkpoint() + "\n\n" + request.summary() + "\n\n"
+                    "# Approval required: " + request.checkpoint() + "\n\n" + request.summary() + "\n\n" + grants
                             + "Evidence hash: `" + evidence + "`\n\nDecide with:\n\n"
                             + "    POST /workflows/" + ctx.runId() + "/approvals/" + request.checkpoint()
                             + "  {\"decision\":\"APPROVED\",\"approver\":\"<name>\"}\n");
@@ -255,7 +263,46 @@ final class StageExecutor {
         }
         ctx.decide(name, "Approved checkpoint '" + request.checkpoint() + "'", decision.note(),
                 ctx.decisionsFor(name), List.of(), decision.approver());
+        applyGrants(request, decision.approver());
         return null;
+    }
+
+    /** The approver sees the output and the grants it unlocks; both are bound into the evidence hash. */
+    private static String evidence(Map<String, Object> output, ApprovalRequest request) {
+        if (!request.hasGrants()) {
+            return CanonicalJson.fingerprint(output);
+        }
+        Map<String, Object> evidence = new TreeMap<>();
+        evidence.put("output", output);
+        evidence.put("grant_paths", request.grantPaths());
+        evidence.put("grant_dependencies", request.grantDependencies());
+        return CanonicalJson.fingerprint(evidence);
+    }
+
+    private void applyGrants(ApprovalRequest request, String approver) {
+        if (request.hasGrants() && ctx.services().writer() != null) {
+            ctx.services().writer().grant(request.grantPaths(), request.grantDependencies(), approver);
+        }
+    }
+
+    /**
+     * Grants live in the writer of the current invocation. When an approved stage is reused on resume,
+     * its grants are re-applied, but only if the stored decision still matches this evidence.
+     */
+    private void reapplyGrants(StageDefinition stage) {
+        if (stage.approval() == null) {
+            return;
+        }
+        Map<String, Object> output = ctx.output(stage.name());
+        Optional<ApprovalRequest> request = stage.approval().evaluate(ctx, output);
+        if (request.isEmpty() || !request.get().hasGrants()) {
+            return;
+        }
+        Optional<ApprovalRecord> decision = ctx.services().approvals().decision(request.get().checkpoint());
+        if (decision.isPresent() && decision.get().decision() == ApprovalDecision.APPROVED
+                && evidence(output, request.get()).equals(decision.get().evidenceHash())) {
+            applyGrants(request.get(), decision.get().approver());
+        }
     }
 
     // ------------------------------------------------------------- fingerprints

@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.sdlcagents.core.approval.ApprovalGateway;
+import org.sdlcagents.core.approval.ApprovalRecord;
 import org.sdlcagents.core.approval.InMemoryApprovalStore;
 import org.sdlcagents.core.audit.AuditEvent;
 import org.sdlcagents.core.audit.AuditLog;
@@ -41,6 +42,8 @@ public final class Harness {
     public final Map<String, AtomicInteger> calls = new ConcurrentHashMap<>();
     public WorkflowContext ctx;
     public WorkflowEngine engine;
+    /** Standing approvals by checkpoint (e.g. loaded from policy/approvals.demo.json). */
+    public Map<String, ApprovalRecord> preapprovals = Map.of();
 
     public Harness(Path dir) {
         this.dir = dir;
@@ -49,7 +52,7 @@ public final class Harness {
     public WorkflowContext newContext(String requirement) {
         AuditLog log = new AuditLog(RUN_ID, auditStore);
         RunMetrics metrics = new RunMetrics(registry, "test");
-        ApprovalGateway approvals = new ApprovalGateway(RUN_ID, approvalStore);
+        ApprovalGateway approvals = new ApprovalGateway(RUN_ID, approvalStore, preapprovals);
         Workspace ws = new Workspace(workspaceDir());
         GuardedWriter writer = new GuardedWriter(ws, policy, log, runDir().resolve("snapshots").resolve("baseline"));
         ctx = new WorkflowContext(RUN_ID, "test", requirement, runDir(),
