@@ -1,4 +1,4 @@
-package com.example.urlshortener;
+package org.sdlcagents.urlshortener;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
