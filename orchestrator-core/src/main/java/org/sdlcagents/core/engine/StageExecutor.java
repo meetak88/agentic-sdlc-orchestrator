@@ -1,0 +1,343 @@
+package org.sdlcagents.core.engine;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.concurrent.Callable;
+
+import io.github.resilience4j.retry.Retry;
+import org.sdlcagents.core.approval.ApprovalDecision;
+import org.sdlcagents.core.approval.ApprovalRecord;
+import org.sdlcagents.core.approval.ApprovalRequest;
+import org.sdlcagents.core.audit.AuditLog;
+import org.sdlcagents.core.context.GateFailedException;
+import org.sdlcagents.core.context.PolicyViolationException;
+import org.sdlcagents.core.context.StageException;
+import org.sdlcagents.core.context.TransientStageException;
+import org.sdlcagents.core.context.WorkflowContext;
+import org.sdlcagents.core.graph.Gate;
+import org.sdlcagents.core.graph.GateResult;
+import org.sdlcagents.core.graph.StageDefinition;
+import org.sdlcagents.core.graph.StageGraph;
+import org.sdlcagents.core.json.CanonicalJson;
+import org.sdlcagents.core.metrics.RunMetrics;
+
+/**
+ * Runs one stage under governance:
+ * condition -> fingerprint reuse -> entry gates -> agent with bounded retries ->
+ * exit gates -> fallback -> evidence-bound human approval -> record.
+ */
+final class StageExecutor {
+
+    /** Outcome of the agent part of a stage (before approval). */
+    private record Attempted(Map<String, Object> output, String error, boolean policyBlocked, int attempts) {
+    }
+
+    private final StageGraph graph;
+    private final WorkflowContext ctx;
+    private final RunLedger ledger;
+    private final StageRetryFactory retries;
+    private final EngineSettings settings;
+
+    StageExecutor(StageGraph graph, WorkflowContext ctx, RunLedger ledger, EngineSettings settings) {
+        this.graph = graph;
+        this.ctx = ctx;
+        this.ledger = ledger;
+        this.settings = settings;
+        this.retries = new StageRetryFactory(settings.initialBackoff());
+    }
+
+    StageStatus execute(StageDefinition stage) {
+        String name = stage.name();
+        AuditLog audit = ctx.services().audit();
+        RunMetrics metrics = ctx.services().metrics();
+
+        if (stage.condition() != null && !stage.condition().test(ctx)) {
+            audit.record("stage_skipped", name, Map.of("reason", "condition not met"));
+            ledger.record(name, new StageRecord(StageStatus.SKIPPED, null, null, 0, "", 0.0));
+            return StageStatus.SKIPPED;
+        }
+
+        String fp = fingerprint(stage);
+        StageRecord prior = ledger.prior(name);
+        if (prior != null && prior.status() == StageStatus.SUCCEEDED && fp.equals(prior.fingerprint())
+                && ctx.hasOutput(name)) {
+            metrics.reused();
+            audit.record("stage_reused", name, Map.of("fingerprint", fp, "reason", "inputs unchanged since last run"));
+            ledger.record(name, prior);
+            return StageStatus.SUCCEEDED;
+        }
+        boolean resumeApproval = prior != null && prior.status() == StageStatus.AWAITING_APPROVAL
+                && fp.equals(prior.fingerprint()) && ctx.hasOutput(name);
+        if (prior != null && prior.status() == StageStatus.SUCCEEDED) {
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("old_fingerprint", prior.fingerprint());
+            data.put("new_fingerprint", fp);
+            data.put("changed_upstream", changedUpstream(name));
+            audit.record("stage_invalidated", name, data);
+            metrics.replan();
+            ctx.forgetDecisions(name);
+        }
+
+        metrics.stageStarted(name);
+        Map<String, Object> started = new LinkedHashMap<>();
+        started.put("fingerprint", fp);
+        started.put("deps", graph.depsOf(name));
+        audit.record("stage_started", name, started);
+
+        for (Gate gate : stage.entryGates()) {
+            GateResult r = gate.check().check(ctx);
+            auditGate(name, gate.name(), "entry", r);
+            if (!r.passed()) {
+                metrics.stageFinished(name, StageStatus.BLOCKED.name());
+                record(name, StageStatus.BLOCKED, fp, null, 0, "entry gate " + gate.name() + ": " + r.detail());
+                return StageStatus.BLOCKED;
+            }
+        }
+
+        Attempted attempted;
+        if (resumeApproval) {
+            audit.record("stage_output_reused", name,
+                    Map.of("reason", "awaiting approval: the evidence shown to the approver is kept"));
+            attempted = new Attempted(ctx.output(name), null, false, prior.attempts());
+        } else {
+            ledger.countRun(name);
+            attempted = runWithRetries(stage);
+            attempted = maybeFallback(stage, attempted);
+        }
+
+        if (attempted.error() != null) {
+            ctx.removeOutput(name);
+            metrics.stageFinished(name, StageStatus.FAILED.name());
+            record(name, StageStatus.FAILED, fp, null, attempted.attempts(), attempted.error());
+            return StageStatus.FAILED;
+        }
+        Map<String, Object> output = attempted.output();
+
+        if (stage.approval() != null) {
+            Optional<ApprovalRequest> request = stage.approval().evaluate(ctx, output);
+            if (request.isPresent()) {
+                StageStatus decided = askHuman(stage, request.get(), output, fp, attempted.attempts());
+                if (decided != null) {
+                    return decided;
+                }
+            }
+        }
+
+        metrics.recovered(name);
+        metrics.stageFinished(name, StageStatus.SUCCEEDED.name());
+        String outputHash = CanonicalJson.fingerprint(output);
+        record(name, StageStatus.SUCCEEDED, fp, outputHash, attempted.attempts(), "");
+        audit.record("stage_succeeded", name, Map.of("attempts", attempted.attempts(), "output_hash", outputHash));
+        return StageStatus.SUCCEEDED;
+    }
+
+    // ---------------------------------------------------------------- attempts
+
+    private Attempted runWithRetries(StageDefinition stage) {
+        String name = stage.name();
+        AuditLog audit = ctx.services().audit();
+        RunMetrics metrics = ctx.services().metrics();
+        int[] attempts = {0};
+        Callable<Map<String, Object>> body = () -> {
+            attempts[0]++;
+            metrics.attempt();
+            ctx.forgetDecisions(name);
+            Map<String, Object> out = stage.agent().run(ctx);
+            if (out == null) {
+                out = new LinkedHashMap<>();
+            }
+            ctx.putOutput(name, out);
+            checkExitGates(stage);
+            return out;
+        };
+        Retry retry = retries.create(stage);
+        retry.getEventPublisher().onRetry(event -> {
+            metrics.failure(name);
+            metrics.retry();
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("attempt", event.getNumberOfRetryAttempts());
+            data.put("error", describe(event.getLastThrowable()));
+            data.put("backoff_ms", event.getWaitInterval().toMillis());
+            audit.record("stage_retry", name, data);
+        });
+        try {
+            Map<String, Object> out = Retry.decorateCallable(retry, body).call();
+            return new Attempted(out, null, false, attempts[0]);
+        } catch (PolicyViolationException pv) {
+            metrics.policyBlock();
+            metrics.failure(name);
+            List<Object> findings = new ArrayList<>(pv.findings());
+            audit.record("policy_block", name, Map.of("findings", findings));
+            return new Attempted(null, "policy violation: " + pv.getMessage(), true, attempts[0]);
+        } catch (Exception e) {
+            metrics.failure(name);
+            String error = describe(e);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("attempt", attempts[0]);
+            data.put("error", error);
+            data.put("retry", false);
+            if (!(e instanceof StageException) && !(e instanceof TransientStageException)) {
+                data.put("trace", shortTrace(e));
+            }
+            audit.record("stage_attempt_failed", name, data);
+            return new Attempted(null, error, false, attempts[0]);
+        }
+    }
+
+    private Attempted maybeFallback(StageDefinition stage, Attempted attempted) {
+        if (attempted.error() == null || stage.fallback() == null || attempted.policyBlocked()) {
+            return attempted;
+        }
+        String name = stage.name();
+        ctx.services().metrics().fallback();
+        ctx.services().audit().record("stage_fallback", name, Map.of("reason", attempted.error()));
+        try {
+            Map<String, Object> out = stage.fallback().run(ctx);
+            if (out == null) {
+                out = new LinkedHashMap<>();
+            }
+            ctx.putOutput(name, out);
+            checkExitGates(stage);
+            return new Attempted(out, null, false, attempted.attempts());
+        } catch (Exception e) {
+            return new Attempted(null, "fallback failed: " + describe(e), false, attempted.attempts());
+        }
+    }
+
+    private void checkExitGates(StageDefinition stage) {
+        for (Gate gate : stage.exitGates()) {
+            GateResult r = gate.check().check(ctx);
+            auditGate(stage.name(), gate.name(), "exit", r);
+            if (!r.passed()) {
+                throw new GateFailedException("exit gate " + gate.name() + ": " + r.detail());
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------- approval
+
+    /** Returns the final status if the approval stops the stage (pending / denied), or null when approved. */
+    private StageStatus askHuman(StageDefinition stage, ApprovalRequest request, Map<String, Object> output,
+                                 String fp, int attempts) {
+        String name = stage.name();
+        RunMetrics metrics = ctx.services().metrics();
+        String evidence = CanonicalJson.fingerprint(output);
+        ApprovalRecord decision = ctx.services().approvals().request(request.checkpoint(), request.summary(), evidence);
+        metrics.approval(decision.decision().name());
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("checkpoint", request.checkpoint());
+        data.put("decision", decision.decision().name());
+        data.put("note", decision.note() == null ? "" : decision.note());
+        data.put("evidence_hash", evidence);
+        String actor = decision.approver() == null ? "human" : decision.approver();
+        ctx.services().audit().record("approval", name, actor, data);
+
+        if (decision.decision() == ApprovalDecision.PENDING) {
+            ctx.services().approvals().markPending(request.checkpoint(), name, evidence, request.summary());
+            ctx.writeArtifact("approval_request_" + request.checkpoint() + ".md",
+                    "# Approval required: " + request.checkpoint() + "\n\n" + request.summary() + "\n\n"
+                            + "Evidence hash: `" + evidence + "`\n\nDecide with:\n\n"
+                            + "    POST /workflows/" + ctx.runId() + "/approvals/" + request.checkpoint()
+                            + "  {\"decision\":\"APPROVED\",\"approver\":\"<name>\"}\n");
+            metrics.stageFinished(name, StageStatus.AWAITING_APPROVAL.name());
+            record(name, StageStatus.AWAITING_APPROVAL, fp, evidence, attempts, "");
+            return StageStatus.AWAITING_APPROVAL;
+        }
+        if (decision.decision() == ApprovalDecision.DENIED) {
+            ctx.removeOutput(name);
+            metrics.stageFinished(name, StageStatus.FAILED.name());
+            record(name, StageStatus.FAILED, fp, null, attempts, "approval denied at checkpoint " + request.checkpoint());
+            return StageStatus.FAILED;
+        }
+        ctx.decide(name, "Approved checkpoint '" + request.checkpoint() + "'", decision.note(),
+                ctx.decisionsFor(name), List.of(), decision.approver());
+        return null;
+    }
+
+    // ------------------------------------------------------------- fingerprints
+
+    /**
+     * Hash of everything a stage's result depends on: its definition version, the
+     * agent version, the output hashes of its dependencies, run inputs (if used),
+     * stage-specific extras and feedback from failed downstream stages.
+     */
+    String fingerprint(StageDefinition stage) {
+        Map<String, Object> parts = new TreeMap<>();
+        parts.put("stage", stage.name());
+        parts.put("version", stage.version());
+        parts.put("agent_version", settings.agentVersion());
+        Map<String, Object> deps = new TreeMap<>();
+        for (String d : graph.depsOf(stage.name())) {
+            StageRecord r = ledger.latest(d);
+            deps.put(d, r == null ? null : r.outputHash());
+        }
+        parts.put("deps", deps);
+        if (stage.usesInputs()) {
+            parts.put("inputs", ctx.inputs());
+        }
+        if (stage.fingerprintExtra() != null) {
+            parts.put("extra", stage.fingerprintExtra().value(ctx));
+        }
+        List<String> feedback = ctx.feedbackFor(stage.name());
+        if (!feedback.isEmpty()) {
+            parts.put("feedback", feedback);
+        }
+        return CanonicalJson.fingerprint(parts);
+    }
+
+    private List<String> changedUpstream(String name) {
+        List<String> changed = new ArrayList<>();
+        for (String d : graph.depsOf(name)) {
+            StageRecord now = ledger.current(d);
+            StageRecord before = ledger.prior(d);
+            String nowHash = now == null ? null : now.outputHash();
+            String beforeHash = before == null ? null : before.outputHash();
+            if (nowHash == null ? beforeHash != null : !nowHash.equals(beforeHash)) {
+                changed.add(d);
+            }
+        }
+        if (changed.isEmpty()) {
+            changed.add("run inputs");
+        }
+        return changed;
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private void record(String name, StageStatus status, String fp, String outputHash, int attempts, String error) {
+        ledger.record(name, new StageRecord(status, fp, outputHash, attempts, error,
+                ctx.services().metrics().stageSeconds(name)));
+    }
+
+    private void auditGate(String stage, String gate, String kind, GateResult r) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("gate", gate);
+        data.put("kind", kind);
+        data.put("passed", r.passed());
+        data.put("detail", r.detail());
+        ctx.services().audit().record("gate", stage, data);
+    }
+
+    static String describe(Throwable t) {
+        if (t instanceof TransientStageException) {
+            return "transient: " + t.getMessage();
+        }
+        if (t instanceof StageException) {
+            return t.getMessage();
+        }
+        return t.getClass().getSimpleName() + ": " + t.getMessage();
+    }
+
+    private static String shortTrace(Throwable t) {
+        StringBuilder sb = new StringBuilder();
+        StackTraceElement[] trace = t.getStackTrace();
+        for (int i = 0; i < Math.min(5, trace.length); i++) {
+            sb.append(trace[i]).append('\n');
+        }
+        return sb.toString();
+    }
+}

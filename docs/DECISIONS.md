@@ -33,3 +33,35 @@ Each entry: the decision, the alternatives considered, and why.
 ## D5 — Deferred dependencies (Phase 0)
 
 - The Anthropic model starter and the Langfuse/OpenTelemetry exporter are **not** added yet. They are added with the `mock`/`real` profile wiring. If they were on the classpath without that wiring, the default (no API key) startup would fail.
+
+## D6 — Two-layer engine: explicit stage graph executed by a LangGraph4j supervisor (Phase 1)
+
+- **Decision:** `StageGraph` (plain Java, ported from the reference `graph.py`) is the source of truth for stages, dependencies, gates and runtime insertions. `WorkflowEngine` runs it as a LangGraph4j hub-and-spoke graph: a `supervisor` node works out which stages are ready and routes over conditional edges to one stage node, or to `fork_join` when several are ready together, or to `finish`. Every stage node (and `fork_join`) routes back to the supervisor.
+- **Alternatives:** (a) hard-code the SDLC as static LangGraph4j edges with native parallel branches; (b) keep the reference's thread-pool scheduler and not use LangGraph4j for control flow.
+- **Why:** (a) cannot express runtime stage insertion, conditional skips that still let dependants run, or the Dev↔Test loop without duplicating the graph in two places. (b) would ignore the brief's LangGraph4j requirement and the sketch's hub-and-spoke shape. With this split, the governance logic stays testable without LangGraph4j, and LangGraph4j owns the routing loop.
+- **Trade-off:** parallelism is per *wave*: the stages ready at the same moment start together, and the supervisor waits for all of them before scheduling again. A long branch therefore delays a short sibling's dependants. For this SDLC graph the waves are the natural join points (design, release_readiness), so nothing is lost.
+
+## D7 — Engine persistence is our own snapshot, not a LangGraph4j checkpointer (Phase 1)
+
+- **Decision:** after every stage the engine saves a `WorkflowSnapshot` (stage records, outputs, decisions, answers, feedback, inserted stages, run counts) through a `WorkflowStateStore`. Resume starts a fresh LangGraph4j invocation, and the stages whose fingerprints are unchanged are reused.
+- **Alternatives:** LangGraph4j `MemorySaver` / checkpoint + `interruptBefore` for approvals.
+- **Why:** re-planning needs per-stage fingerprints and selective invalidation. A graph checkpoint resumes from one position and cannot say "re-run design and plan but keep codebase analysis". The H2/JPA store plugs in behind the same interface in the app module.
+
+## D8 — Deviations from the reference engine (Phase 1)
+
+| Change | Why |
+|---|---|
+| Retries use Resilience4j `Retry` (exponential backoff, predicate: transient errors, plus exit-gate failures when the stage opts in) | Required stack; same semantics as the hand-written loop. |
+| Exit gates also run on fallback output | A fallback must not bypass the post-conditions. |
+| A stage paused at a checkpoint keeps its output; on resume, with an unchanged fingerprint, it is reused and not regenerated | With a real LLM a re-run would produce different evidence and void the approval the human just gave. |
+| Dev↔Test feedback loop (`feedbackTo("implement", 3)`): a failing test stage resets implement and its dependants, with the failure passed in as feedback. When the loop is exhausted the engine rolls back to the baseline and safe-stops | The design sketch and the brief require it; the reference just failed the run. |
+| Rollback is requested by the engine after a stage's outcome is known, not inside the stage | So that a failure that leads into another feedback loop does not roll back too early. |
+| Kill switch is an in-process `KillSwitch` (REST `POST /workflows/{id}/halt`) and not a `STOP` file; Ctrl-C handling dropped | The REST API is the control surface. |
+| Audit events store `data` as canonical JSON text | The hash then survives a round trip through H2 byte for byte. |
+| Dependency policy compares POM dependencies before and after; new ones need approval unless allow-listed or granted | The Python version scanned `requirements.txt`; in Java "new" has to be measured against the existing POM. |
+
+## D9 — `policy/policy.json` reused as-is (Phase 1) — OPEN
+
+- **Decision:** the reference policy file was copied unchanged, as CLAUDE.md instructs.
+- **Consequence:** its language-specific rules target Python (`*.py` includes, `shortener/storage.py` as a protected path, `tests/*` exclusion). Against the Java URL shortener only the language-neutral rules fire. The engine itself is policy-agnostic; adding Java rules is data, not code.
+- **Open question for the owner:** keep the file verbatim, or add Java equivalents (e.g. `Runtime.exec` / `ProcessBuilder`, string-built JDBC SQL, `ObjectInputStream`, raw client IP columns, protected `src/main/java/**/LinkRepository.java`, `src/test/*` exclusion)?
