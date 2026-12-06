@@ -147,6 +147,7 @@ final class StageExecutor {
             attempts[0]++;
             metrics.attempt();
             ctx.forgetDecisions(name);
+            startFromCleanWorkspace(name);
             Map<String, Object> out = stage.agent().run(ctx);
             if (out == null) {
                 out = new LinkedHashMap<>();
@@ -197,6 +198,7 @@ final class StageExecutor {
         ctx.services().metrics().fallback();
         ctx.services().audit().record("stage_fallback", name, Map.of("reason", attempted.error()));
         try {
+            startFromCleanWorkspace(name);
             Map<String, Object> out = stage.fallback().run(ctx);
             if (out == null) {
                 out = new LinkedHashMap<>();
@@ -206,6 +208,21 @@ final class StageExecutor {
             return new Attempted(out, null, false, attempted.attempts());
         } catch (Exception e) {
             return new Attempted(null, "fallback failed: " + describe(e), false, attempted.attempts());
+        }
+    }
+
+    /**
+     * The code-writing stage ({@link EngineSettings#rollbackAnchor()}) always starts from the baseline,
+     * so edits left by an earlier attempt (retry, Dev/Test loop, fallback) cannot conflict with the new
+     * ones or count twice against the change-size limits.
+     */
+    private void startFromCleanWorkspace(String name) {
+        if (!name.equals(settings.rollbackAnchor()) || ctx.services().writer() == null) {
+            return;
+        }
+        if (ctx.services().writer().resetToBaseline()) {
+            ctx.services().audit().record("workspace_reset", name,
+                    Map.of("reason", "re-running from the baseline snapshot"));
         }
     }
 

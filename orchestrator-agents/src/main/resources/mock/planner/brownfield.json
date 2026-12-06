@@ -1,0 +1,13 @@
+{
+  "summary": "Add link expiry (new column via migration) and fix the custom-alias collision bug. No new dependencies.",
+  "tasks": [
+    {"id": "T1", "title": "Migration: add expires_at", "deps": [], "files": ["src/main/resources/db/migration/V2__add_link_expiry.sql"]},
+    {"id": "T2", "title": "Expiry settings", "deps": [], "files": ["src/main/resources/application.yml"]},
+    {"id": "T3", "title": "Expiry in entity and service, reject taken aliases", "deps": ["T1", "T2"], "files": ["src/main/java/org/sdlcagents/urlshortener/Link.java", "src/main/java/org/sdlcagents/urlshortener/LinkService.java"]},
+    {"id": "T4", "title": "API: accept expiry, return 410 and 409", "deps": ["T3"], "files": ["src/main/java/org/sdlcagents/urlshortener/LinkController.java", "src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java"]},
+    {"id": "T5", "title": "Regression tests for expiry and alias collision", "deps": ["T4"], "files": ["src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java", "src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java"]},
+    {"id": "T6", "title": "Update API contract and readme", "deps": ["T4"], "files": ["openapi.yaml", "README.md"]}
+  ],
+  "protectedPaths": ["src/main/resources/db/migration/V2__add_link_expiry.sql", "src/main/resources/application.yml"],
+  "newDependencies": []
+}

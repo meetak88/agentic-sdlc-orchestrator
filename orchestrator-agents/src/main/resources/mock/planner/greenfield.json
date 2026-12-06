@@ -1,0 +1,25 @@
+{
+  "summary": "Build URL shortener v1: schema migration, domain, service, web layer, tests and docs.",
+  "tasks": [
+    {"id": "T1", "title": "Build file and dependencies", "deps": [], "files": ["pom.xml"]},
+    {"id": "T2", "title": "Configuration and schema migration", "deps": ["T1"], "files": ["src/main/resources/application.yml", "src/main/resources/db/migration/V1__create_links.sql"]},
+    {"id": "T3", "title": "Domain and repositories", "deps": ["T2"], "files": ["src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java", "src/main/java/org/sdlcagents/urlshortener/Link.java", "src/main/java/org/sdlcagents/urlshortener/ClickEvent.java", "src/main/java/org/sdlcagents/urlshortener/LinkRepository.java", "src/main/java/org/sdlcagents/urlshortener/ClickEventRepository.java"]},
+    {"id": "T4", "title": "Shortening service, validation and cache", "deps": ["T3"], "files": ["src/main/java/org/sdlcagents/urlshortener/LinkService.java", "src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java", "src/main/java/org/sdlcagents/urlshortener/UrlValidator.java", "src/main/java/org/sdlcagents/urlshortener/CacheConfig.java"]},
+    {"id": "T5", "title": "REST API, redirect, rate limit and errors", "deps": ["T4"], "files": ["src/main/java/org/sdlcagents/urlshortener/LinkController.java", "src/main/java/org/sdlcagents/urlshortener/RedirectController.java", "src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java", "src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java"]},
+    {"id": "T6", "title": "Unit and MockMvc tests", "deps": ["T5"], "files": ["src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java", "src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java"]},
+    {"id": "T7", "title": "API contract and readme", "deps": ["T5"], "files": ["openapi.yaml", "README.md"]}
+  ],
+  "protectedPaths": ["pom.xml", "src/main/resources/application.yml", "src/main/resources/db/migration/V1__create_links.sql"],
+  "newDependencies": [
+    "org.springframework.boot:spring-boot-starter-webmvc",
+    "org.springframework.boot:spring-boot-starter-data-jpa",
+    "org.springframework.boot:spring-boot-starter-validation",
+    "org.springframework.boot:spring-boot-starter-cache",
+    "org.springframework.boot:spring-boot-starter-actuator",
+    "org.springframework.boot:spring-boot-starter-flyway",
+    "org.springdoc:springdoc-openapi-starter-webmvc-ui",
+    "com.h2database:h2",
+    "org.springframework.boot:spring-boot-starter-test",
+    "org.springframework.boot:spring-boot-starter-webmvc-test"
+  ]
+}

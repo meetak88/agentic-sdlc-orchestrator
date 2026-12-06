@@ -1,6 +1,5 @@
 package org.sdlcagents.core.engine;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,13 +39,11 @@ final class RollbackCoordinator {
             return;
         }
         GuardedWriter writer = ctx.services().writer();
-        if (writer == null || !Files.exists(writer.baselineDir())) {
+        if (writer == null || !writer.resetToBaseline()) {
             ctx.services().audit().record("rollback_skipped", requests.get(0).stage(),
                     Map.of("reason", "no baseline snapshot (nothing was changed)"));
             return;
         }
-        writer.workspace().restore(writer.baselineDir());
-        writer.changeLog().clear();
         ctx.services().metrics().rollback();
         List<String> reasons = new ArrayList<>();
         for (RunLedger.RollbackRequest r : requests) {

@@ -74,7 +74,7 @@ class PolicyEngineTest {
 
     @Test
     void oversizedChangeIsBlocked() {
-        assertEquals(List.of("CHG-004"), rules(policy.checkChangeset(Map.of("A.java", 901))));
+        assertEquals(List.of("CHG-004"), rules(policy.checkChangeset(Map.of("A.java", 3001))));
         assertTrue(policy.checkChangeset(Map.of("A.java", 10)).isEmpty());
     }
 

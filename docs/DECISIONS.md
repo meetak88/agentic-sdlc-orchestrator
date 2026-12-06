@@ -87,3 +87,28 @@ Each entry: the decision, the alternatives considered, and why.
 - **Alternatives:** put blanket path/dependency grants (`pom.xml`, a fixed dependency list per scenario) in the demo file.
 - **Why:** a blanket grant would let any later edit to `pom.xml` through, whatever plan was approved, and the dependency list would have to be guessed before the agents exist. Binding grants to the checkpoint keeps "a human approves *this* plan" true, even in unattended runs: the standing approval is still recorded against that run's evidence, with a named approver.
 - **Tests:** `DemoApprovalsTest` covers greenfield (pom created), brownfield (pom changed + migration added), no demo file (waits for a human), approval without grants (policy block), and grants re-applied on resume.
+
+## D11 — `implement` always starts from the baseline snapshot (Phase 1)
+
+- **Decision:** before every attempt of the code-writing stage (first run, retry, Dev↔Test loop, fallback) the workspace is restored to the baseline and the change log cleared. Rollback uses the same `GuardedWriter.resetToBaseline()`.
+- **Alternatives:** ask the coding agent to emit edits relative to whatever the last attempt left behind.
+- **Why:** a re-run that creates a file again failed with an edit conflict, and earlier attempts counted again against the change-size limits. Both are covered by tests that fail without the reset. Starting from a known state also keeps each attempt reviewable on its own.
+
+## D12 — Change-size limits raised to 3000 lines / 60 files (Phase 1)
+
+- **Decision (owner, 2026-12-06):** `max_changed_lines_per_run` 900 → 3000 and `max_files_per_run` 25 → 60.
+- **Alternatives:** keep the reference limits and split greenfield into several runs.
+- **Why:** the limits were sized for the Python product; a Spring Boot service with tests is larger. The limits still block runaway changes.
+
+## D13 — Flyway for the product's schema (Phase 1)
+
+- **Decision (owner, 2026-12-06):** the URL shortener manages its schema with Flyway (`spring-boot-starter-flyway`).
+- **Alternatives:** Hibernate `ddl-auto`.
+- **Why:** a schema change (brownfield expiry) becomes a reviewable migration file on a protected path. Cost: one more dependency.
+
+## D14 — Planner declarations are checked, not completed (Phase 1)
+
+- **Decision:** `PlannerAgent` declares `protectedPaths` and `newDependencies`; they become the grants of `design_approval`. The exit gate `PlanCompletenessGate` rejects a plan that omits a protected file it touches, declares a path no task touches, or declares dependencies without touching a `pom.xml`.
+- **Alternatives:** let the orchestrator silently add the missing protected paths.
+- **Why:** the human approves what the plan says. Adding grants behind the planner's back would widen the approval without anyone proposing it. Dependencies cannot be derived from file names, so an omitted one is still blocked at write time.
+- **Brownfield:** the mock plan changes no `pom.xml` and adds no dependency, because expiry and the alias fix need none. It declares the migration and `application.yml`.

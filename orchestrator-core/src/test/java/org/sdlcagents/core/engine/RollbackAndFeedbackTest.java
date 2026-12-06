@@ -12,6 +12,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.sdlcagents.core.context.StageException;
+import org.sdlcagents.core.context.TransientStageException;
 import org.sdlcagents.core.graph.StageDefinition;
 import org.sdlcagents.core.graph.StageGraph;
 import org.sdlcagents.core.workspace.Edit;
@@ -96,6 +97,46 @@ class RollbackAndFeedbackTest {
         assertEquals(1, h.calls("implement"));
         assertTrue(Files.readString(h.workspaceDir().resolve("App.java")).contains("v0"));
         assertEquals(1, h.count("rollback"));
+    }
+
+    @Test
+    void loopRerunCanCreateTheSameFileAgain() {
+        Harness h = new Harness(tmp);
+        StageGraph g = new StageGraph()
+                .add(StageDefinition.builder("implement", c -> {
+                    int run = h.call("implement");
+                    c.services().writer().apply("T1", List.of(Edit.create("New.java", "v" + run + "\n", "T1")));
+                    return Map.of("run", run);
+                }).build())
+                .add(StageDefinition.builder("tests", c -> {
+                    if (h.calls("implement") < 2) {
+                        throw new StageException("1 test failed");
+                    }
+                    return Map.of();
+                }).dependsOn("implement").maxRetries(0).feedbackTo("implement", 3).build());
+
+        assertEquals(RunStatus.COMPLETED, h.run(g, "req"));
+        assertEquals("v2\n", h.ctx.services().writer().workspace().read("New.java"));
+        assertEquals(1, h.ctx.services().writer().changeLog().changedLines().get("New.java"),
+                "the first attempt does not count against the change-size limit");
+        assertEquals(1, h.count("workspace_reset"));
+    }
+
+    @Test
+    void retryAfterAPartialWriteStartsFromACleanWorkspace() {
+        Harness h = new Harness(tmp);
+        StageGraph g = new StageGraph().add(StageDefinition.builder("implement", c -> {
+            c.services().writer().apply("T1", List.of(Edit.create("A.java", "a\n", "T1")));
+            if (h.call("implement") == 1) {
+                throw new TransientStageException("model timeout between tasks");
+            }
+            c.services().writer().apply("T2", List.of(Edit.create("B.java", "b\n", "T2")));
+            return Map.of();
+        }).maxRetries(1).build());
+
+        assertEquals(RunStatus.COMPLETED, h.run(g, "req"));
+        assertEquals(2, h.calls("implement"));
+        assertEquals("b\n", h.ctx.services().writer().workspace().read("B.java"));
     }
 
     @Test

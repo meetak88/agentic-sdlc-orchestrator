@@ -51,6 +51,22 @@ public final class GuardedWriter {
         return changeLog;
     }
 
+    /**
+     * Puts the workspace back to the baseline and forgets the recorded changes, so a stage that
+     * writes code can run again from the same starting point. Grants are kept. Does nothing if
+     * nothing has been written yet.
+     *
+     * @return true if the workspace was restored
+     */
+    public synchronized boolean resetToBaseline() {
+        if (!Files.exists(baselineDir)) {
+            return false;
+        }
+        workspace.restore(baselineDir);
+        changeLog.clear();
+        return true;
+    }
+
     /** Records that a human approved changes to these protected paths and these new dependencies. */
     public synchronized void grant(Set<String> paths, Set<String> dependencies, String approver) {
         approvedPaths.addAll(paths);

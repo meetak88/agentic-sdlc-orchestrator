@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "owner": "platform-security@example.com",
   "notes": "Rules SEC-001..SEC-007 and CMP-001..CMP-002 come from the reference (Python) policy and are kept for comparison; those with include *.py do not apply to Java code. JSEC-* rules cover the Java product. Globs use fnmatch semantics: * also matches '/'.",
   "autonomy": {
@@ -17,8 +17,8 @@
       "SecurityConfig.java", "*/SecurityConfig.java"
     ],
     "forbidden_paths": [".git/*", ".github/*", "policy/*", "*.pem", "*.key", ".env"],
-    "max_changed_lines_per_run": 900,
-    "max_files_per_run": 25
+    "max_changed_lines_per_run": 3000,
+    "max_files_per_run": 60
   },
   "dependency_allowlist": [],
   "rules": [
