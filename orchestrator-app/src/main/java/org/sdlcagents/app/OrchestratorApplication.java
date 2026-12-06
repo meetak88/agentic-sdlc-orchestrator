@@ -1,4 +1,4 @@
-package com.example.agenticsdlc.app;
+package org.sdlcagents.app;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
