@@ -34,7 +34,7 @@ class FaultDrillTest {
 
     private RunStatus drill(Fault fault, BuildRunner builds) throws IOException {
         run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
         baseline = WorkspaceHash.of(new Workspace(run.workspace()));
         String requirement = Files.readString(Path.of("..", "scenarios", "brownfield", "requirement.txt"));
         return run.run("brownfield", requirement, fault.model(), fault.builds(builds));

@@ -86,7 +86,10 @@ class SdlcScenarioTest {
     @Test
     void brownfieldAnalysesTheCodeAddsExpiryAndFixesTheAliasBug() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
+
+        assertFalse(Files.readString(run.workspace().resolve(SERVICE)).contains("alias already taken"),
+                "the run must start from code that still has the alias bug");
 
         RunStatus status = run.run("brownfield", requirement("brownfield"), new MockChatModel(), maven());
 
@@ -96,6 +99,7 @@ class SdlcScenarioTest {
         assertTrue(((List<?>) analysis.get("impactedFiles")).contains(SERVICE));
         assertTrue(String.valueOf(analysis.get("routes")).contains("/api/v1/links"));
         assertTrue((Integer) run.ctx.output("tests").get("tests") >= 14);
+        assertTrue(Files.readString(run.workspace().resolve(SERVICE)).contains("alias already taken"));
         assertTrue(Files.readString(run.workspace().resolve(SERVICE)).contains("LinkExpiredException"));
         assertTrue(Files.readString(dir.resolve("run").resolve("artifacts").resolve("changes.diff")).contains("expiresAt"));
     }
@@ -119,7 +123,7 @@ class SdlcScenarioTest {
     @Test
     void failingTestsLoopBackThreeTimesThenRollBack() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
         String original = Files.readString(run.workspace().resolve(SERVICE));
         List<String> goals = new ArrayList<>();
 
@@ -138,7 +142,7 @@ class SdlcScenarioTest {
     @Test
     void aProposedEditThatBreaksPolicyNeverReachesTheDisk() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
         String original = Files.readString(run.workspace().resolve(SERVICE));
         ChatModel mock = new MockChatModel();
         String evil = "{\"notes\":\"x\",\"edits\":[{\"path\":\"" + SERVICE + "\",\"op\":\"APPEND\","
@@ -165,7 +169,7 @@ class SdlcScenarioTest {
     @Test
     void releaseApprovalSaysWhenStagesWereAnsweredByTheMockFallback() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
         run.standing = Map.of("design_approval", run.standing.get("design_approval"));
         ChatModel mock = new MockChatModel();
         ChatModel providerDownForDesign = new ChatModel() {

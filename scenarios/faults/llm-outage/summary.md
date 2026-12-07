@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-1e7c9c0d`
+- Run: `brownfield-fa390d77`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -22,17 +22,17 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.062 |
-| requirements | intake | SUCCEEDED | 1 | 3.272 |
+| intake |  | SUCCEEDED | 1 | 0.07 |
+| requirements | intake | SUCCEEDED | 1 | 3.27 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 3.248 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.032 |
-| plan | design | SUCCEEDED | 1 | 0.048 |
-| implement | plan, design | SUCCEEDED | 1 | 0.115 |
-| security_review | implement | SUCCEEDED | 1 | 0.073 |
-| tests | implement | SUCCEEDED | 1 | 27.825 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 3.243 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.037 |
+| plan | design | SUCCEEDED | 1 | 0.051 |
+| implement | plan, design | SUCCEEDED | 1 | 0.119 |
+| security_review | implement | SUCCEEDED | 1 | 0.069 |
+| tests | implement | SUCCEEDED | 1 | 27.372 |
 | docs | implement | SUCCEEDED | 1 | 0.078 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.55 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.811 |
 
 ## Approvals
 
@@ -91,4 +91,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 58.109 | 1.0 | 0 | 7 | 0 | - | 0 |
+| 1 | 57.951 | 1.0 | 0 | 7 | 0 | - | 0 |

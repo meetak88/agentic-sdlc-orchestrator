@@ -185,6 +185,8 @@ Each entry: the decision, the alternatives considered, and why.
 
 ## D26 — `url-shortener/` is a verbatim copy of the greenfield workspace (Phase 3)
 
+*Superseded by D33: the module now holds the brownfield output.*
+
 - **Decision:** the generated files, including the standalone POM with `spring-boot-starter-parent`, were copied unchanged from a completed `demo greenfield --auto-approve` run. The module is part of the reactor, so its tests run in `verify`.
 - **Alternatives:** adapt the POM to inherit from this repository's parent; write generated output straight into the module.
 - **Why:** the repository then holds exactly what passed the gates, and it can be built on its own. Agents never write into the repository itself.
@@ -197,6 +199,8 @@ Each entry: the decision, the alternatives considered, and why.
 - **Why:** the human decides, but must not be able to miss that some output is canned.
 
 ## D28 — Changes start from `url-shortener/`, and the planted defect lives there (Phase 4)
+
+*Superseded by D33.*
 
 - **Decision:** brownfield and ambiguous copy `url-shortener/` into the run workspace before the run and audit it as `workspace_seeded`. The missing alias check moved from a separate seed file into the greenfield template, so the module itself has the defect.
 - **Alternatives:** keep a seeded copy; copy the module and then remove the check.
@@ -225,3 +229,15 @@ Each entry: the decision, the alternatives considered, and why.
 - **Decision:** the test stage retries transient failures twice (a build timeout is now transient). Failing tests are not retried; they go back to `implement`. Model calls record every failed attempt and the opening of the circuit as audit events.
 - **Alternatives:** re-run failing tests; keep model retries invisible.
 - **Why:** re-running a red build hides defects, and an operator needs to see why a fallback happened.
+
+## D33 — Ship the fixed product; keep v1 as the starting point (Phase 6)
+
+- **Decision:** `url-shortener/` holds the brownfield output (v2). The greenfield output (v1), with its planted alias bug, is committed under `scenarios/greenfield/workspace/`, and brownfield and ambiguous runs start from it. `ShippedProductTest` checks both folders against the mock templates.
+- **Alternatives:** keep shipping v1 with a known defect; seed from `url-shortener/` and re-plant the bug at run time.
+- **Why:** the shipped product should work, and the demo must still find a real bug in code a reviewer can read. Cost: two copies of the product, and the ambiguous run does not build on v2.
+
+## D34 — `autoApprove` is optional and defaults to false (Phase 6)
+
+- **Decision:** a start request without `autoApprove` is accepted, and the run waits for a human.
+- **Alternatives:** require the field.
+- **Why:** leaving something out must never mean less oversight.

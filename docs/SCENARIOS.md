@@ -18,6 +18,15 @@ rollback and audit.
 | secret-leak | `FAILED` | not run | 35 | [faults/secret-leak](../scenarios/faults/secret-leak/summary.md) |
 | flaky-tests | `COMPLETED` | 14 | 57 | [faults/flaky-tests](../scenarios/faults/flaky-tests/summary.md) |
 
+## The two versions of the product
+
+- **v1**, [`scenarios/greenfield/workspace/`](../scenarios/greenfield/workspace/): the greenfield output,
+  with a planted bug. Brownfield, ambiguous and the drills start from a copy of it.
+- **v2**, [`url-shortener/`](../url-shortener/): the output of the brownfield run, shipped as the product.
+  A taken alias returns 409, proved by `LinkApiTest.takenAliasIsAConflictNotAServerError`.
+
+`ShippedProductTest` fails the build if either folder drifts from what the mock produces.
+
 ## 1. Greenfield: build the shortener
 
 **Input** ([requirement.txt](../scenarios/greenfield/requirement.txt)): create short links with optional
@@ -41,17 +50,17 @@ generated project (10 tests, line coverage 0.95); 20 files, 965 lines, within po
 **Audit log:** two `stage_skipped`; `approval` followed by `change_grant`; `snapshot` before the first
 write; two `edits_applied` (code, then docs); `fork` and `join`; a second `approval`.
 
-**Result:** [`url-shortener/`](../url-shortener/). It has one planted defect: a custom alias that is already
-taken returns HTTP 500. The requirements include an acceptance criterion for this (409), no test checks
-it, and the release gate still passes. That is a real gap, listed under
-[limitations](TESTING_AND_LIMITATIONS.md#limitations).
+**Result:** v1, saved in [`scenarios/greenfield/workspace/`](../scenarios/greenfield/workspace/). It has one
+planted defect: a custom alias that is already taken returns HTTP 500. The requirements include an
+acceptance criterion for this (409), no v1 test checks it, and the release gate still passes. That is a
+real gap in the gates, listed under [limitations](TESTING_AND_LIMITATIONS.md#limitations).
 
 ## 2. Brownfield: add link expiry and fix the alias bug
 
 **Input** ([requirement.txt](../scenarios/brownfield/requirement.txt)): optional `ttl_seconds`
 (60 seconds to 365 days), expired links return 410 and are not counted; a taken alias must return 409
-`alias_conflict`; existing clients and data keep working. The workspace starts as a copy of
-`url-shortener/`.
+`alias_conflict`; existing clients and data keep working. The workspace starts as a copy of v1, bug
+included.
 
 **Decomposition**
 - Three functional requirements and one on backward compatibility.
@@ -65,15 +74,15 @@ it, and the release gate still passes. That is a real gap, listed under
 `design`.
 
 **Validation:** 14 tests, including expiry after a cache hit and the 409 regression test; line coverage
-0.95; 10 files, 150 lines.
+0.95; 10 files, 150 lines. The result is what `url-shortener/` now contains.
 
-**Audit log:** `workspace_seeded` with a hash of the copied code; first `fork` is
+**Audit log:** `workspace_seeded` with the source folder and a hash of the copied code; first `fork` is
 requirements with codebase_analysis; the `decision` of the analysis; `change_grant` names the two files.
 
 ## 3. Ambiguous: "Make links more secure"
 
-**Input** ([requirement.txt](../scenarios/ambiguous/requirement.txt)): that one sentence. Starts from
-`url-shortener/`.
+**Input** ([requirement.txt](../scenarios/ambiguous/requirement.txt)): that one sentence. Starts from a
+copy of v1, not from the shipped v2, so its result has neither expiry nor the alias fix.
 
 **Decomposition**
 - A deterministic word check flags "secure" and the missing measurable target before any model call.

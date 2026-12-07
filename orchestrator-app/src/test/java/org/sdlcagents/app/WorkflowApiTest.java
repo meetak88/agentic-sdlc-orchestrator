@@ -154,6 +154,18 @@ class WorkflowApiTest {
     }
 
     @Test
+    void autoApproveIsOptionalAndDefaultsToFalse() throws Exception {
+        String runId = (String) read(send("/workflows", "{\"scenario\":\"greenfield\"}")
+                .andExpect(status().isAccepted())).get("runId");
+
+        Map<?, ?> view = awaitIdle(runId);
+
+        assertEquals("AWAITING_APPROVAL", view.get("status"));
+        assertTrue(((Map<?, ?>) view.get("pendingApprovals")).containsKey("design_approval"), view.toString());
+        assertTrue(approvals(runId).stream().noneMatch(a -> Boolean.TRUE.equals(a.get("auto_approved"))));
+    }
+
+    @Test
     void autoApprovalsAreRecordedAsSuch() throws Exception {
         String runId = start("brownfield", true);
         assertEquals("COMPLETED", awaitIdle(runId).get("status"));

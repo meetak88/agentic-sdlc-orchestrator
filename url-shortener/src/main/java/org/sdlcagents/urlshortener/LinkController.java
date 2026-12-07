@@ -28,10 +28,12 @@ public class LinkController {
         this.baseUrl = baseUrl;
     }
 
-    public record CreateLink(@NotBlank String url, @Pattern(regexp = "^[A-Za-z0-9_-]{3,32}$") String alias) {
+    public record CreateLink(@NotBlank String url, @Pattern(regexp = "^[A-Za-z0-9_-]{3,32}$") String alias,
+                             Long ttlSeconds) {
     }
 
-    public record LinkResponse(String code, String shortUrl, String targetUrl, Instant createdAt, long clickCount) {
+    public record LinkResponse(String code, String shortUrl, String targetUrl, Instant createdAt, long clickCount,
+                               Instant expiresAt) {
     }
 
     @GetMapping("/healthz")
@@ -42,7 +44,7 @@ public class LinkController {
     @PostMapping("/api/v1/links")
     @ResponseStatus(HttpStatus.CREATED)
     public LinkResponse create(@Valid @RequestBody CreateLink request) {
-        return response(service.create(request.url(), request.alias()), 0);
+        return response(service.create(request.url(), request.alias(), request.ttlSeconds()), 0);
     }
 
     @GetMapping("/api/v1/links/{code}")
@@ -62,6 +64,7 @@ public class LinkController {
     }
 
     private LinkResponse response(LinkService.LinkView link, long clickCount) {
-        return new LinkResponse(link.code(), baseUrl + "/" + link.code(), link.targetUrl(), link.createdAt(), clickCount);
+        return new LinkResponse(link.code(), baseUrl + "/" + link.code(), link.targetUrl(), link.createdAt(), clickCount,
+                link.expiresAt());
     }
 }

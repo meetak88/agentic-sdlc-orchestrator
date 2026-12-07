@@ -22,3 +22,6 @@ runs/
 .settings/
 .DS_Store
 Thumbs.db
+
+# Assessment brief: kept locally, never committed
+docs/assessment.pdf

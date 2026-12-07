@@ -17,7 +17,10 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,9 +34,20 @@ public class LinkService {
     private final CodeGenerator codes;
     private final UrlValidator validator;
     private final String salt;
+    private final CacheManager caches;
+    private final LinkService self;
+    private final long minTtlSeconds;
+    private final long maxTtlSeconds;
 
     public LinkService(LinkRepository links, ClickEventRepository clicks, CodeGenerator codes,
-                       UrlValidator validator, @Value("${shortener.ip-salt:}") String configuredSalt) {
+                       UrlValidator validator, @Value("${shortener.ip-salt:}") String configuredSalt,
+                       CacheManager caches, @Lazy LinkService self,
+                       @Value("${shortener.min-ttl-seconds:60}") long minTtlSeconds,
+                       @Value("${shortener.max-ttl-seconds:31536000}") long maxTtlSeconds) {
+        this.caches = caches;
+        this.self = self;
+        this.minTtlSeconds = minTtlSeconds;
+        this.maxTtlSeconds = maxTtlSeconds;
         this.links = links;
         this.clicks = clicks;
         this.codes = codes;
@@ -41,7 +55,7 @@ public class LinkService {
         this.salt = configuredSalt.isBlank() ? UUID.randomUUID().toString() : configuredSalt;
     }
 
-    public record LinkView(String code, String targetUrl, Instant createdAt) {
+    public record LinkView(String code, String targetUrl, Instant createdAt, Instant expiresAt) {
     }
 
     public record Referrer(String referrer, long clicks) {
@@ -52,7 +66,11 @@ public class LinkService {
     }
 
     @Transactional
-    public LinkView create(String url, String alias) {
+    public LinkView create(String url, String alias, Long ttlSeconds) {
+        if (ttlSeconds != null && (ttlSeconds < minTtlSeconds || ttlSeconds > maxTtlSeconds)) {
+            throw new ApiExceptionHandler.InvalidTtlException(
+                    "ttl_seconds must be between " + minTtlSeconds + " and " + maxTtlSeconds);
+        }
         if (!validator.isValid(url)) {
             throw new ApiExceptionHandler.InvalidUrlException("url must be an absolute http or https URL");
         }
@@ -63,13 +81,33 @@ public class LinkService {
             if (RESERVED.contains(alias.toLowerCase())) {
                 throw new ApiExceptionHandler.AliasConflictException("alias is reserved: " + alias);
             }
+            if (links.existsByCode(alias)) {
+                throw new ApiExceptionHandler.AliasConflictException("alias already taken: " + alias);
+            }
             code = alias;
         }
-        return view(links.saveAndFlush(new Link(code, url, Instant.now())));
+        Instant now = Instant.now();
+        Instant expiresAt = ttlSeconds == null ? null : now.plusSeconds(ttlSeconds);
+        try {
+            return view(links.saveAndFlush(new Link(code, url, now, expiresAt)));
+        } catch (DataIntegrityViolationException e) {
+            // two requests raced for the same alias: the unique constraint decides
+            throw new ApiExceptionHandler.AliasConflictException("alias already taken: " + code);
+        }
+    }
+
+    /** Resolves a code. Expiry is checked on every call, including cache hits. */
+    public LinkView find(String code) {
+        LinkView link = self.load(code);
+        if (link.expiresAt() != null && !link.expiresAt().isAfter(Instant.now())) {
+            caches.getCache(CacheConfig.LINKS).evict(code);
+            throw new ApiExceptionHandler.LinkExpiredException(code);
+        }
+        return link;
     }
 
     @Cacheable(CacheConfig.LINKS)
-    public LinkView find(String code) {
+    public LinkView load(String code) {
         return links.findByCode(code).map(link -> view(link))
                 .orElseThrow(() -> new ApiExceptionHandler.LinkNotFoundException(code));
     }
@@ -144,6 +182,6 @@ public class LinkService {
     }
 
     private static LinkView view(Link link) {
-        return new LinkView(link.getCode(), link.getTargetUrl(), link.getCreatedAt());
+        return new LinkView(link.getCode(), link.getTargetUrl(), link.getCreatedAt(), link.getExpiresAt());
     }
 }

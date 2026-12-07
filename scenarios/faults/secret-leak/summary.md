@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-4ac1c324`
+- Run: `brownfield-f1419509`
 - Status: **FAILED** (stage 'implement' failed: policy violation: SEC-001: hard-coded secret (src/main/java/org/sdlcagents/urlshortener/LinkService.java); JSEC-004: hard-coded password or token: read it from the environment or a secret store (src/main/java/org/sdlcagents/urlshortener/LinkService.java))
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -20,13 +20,13 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.068 |
-| requirements | intake | SUCCEEDED | 1 | 0.254 |
+| intake |  | SUCCEEDED | 1 | 0.066 |
+| requirements | intake | SUCCEEDED | 1 | 0.238 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.229 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.034 |
-| plan | design | SUCCEEDED | 1 | 0.049 |
-| implement | plan, design | FAILED | 1 | 0.071 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.214 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.031 |
+| plan | design | SUCCEEDED | 1 | 0.048 |
+| implement | plan, design | FAILED | 1 | 0.074 |
 | security_review | implement | PENDING | 0 | 0.0 |
 | tests | implement | PENDING | 0 | 0.0 |
 | docs | implement | PENDING | 0 | 0.0 |
@@ -67,4 +67,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.654 | 0.833 | 0 | 0 | 0 | - | 0 |
+| 1 | 0.644 | 0.833 | 0 | 0 | 0 | - | 0 |

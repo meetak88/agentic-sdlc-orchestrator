@@ -10,8 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.net.URI;
+import java.time.Instant;
 
+import java.net.URI;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +31,35 @@ class LinkApiTest {
 
     @Autowired
     private ClickEventRepository clickEvents;
+
+    @Autowired
+    private LinkRepository links;
+
+    @Test
+    void takenAliasIsAConflictNotAServerError() throws Exception {
+        create("{\"url\":\"https://example.com/1\",\"alias\":\"taken\"}").andExpect(status().isCreated());
+        create("{\"url\":\"https://example.com/2\",\"alias\":\"taken\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("alias_conflict"));
+    }
+
+    @Test
+    void ttlIsValidatedAndReturned() throws Exception {
+        create("{\"url\":\"https://example.com\",\"ttl_seconds\":3600}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expires_at").isString());
+        create("{\"url\":\"https://example.com\",\"ttl_seconds\":59}").andExpect(status().isBadRequest());
+        create("{\"url\":\"https://example.com\",\"ttl_seconds\":31536001}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void expiredLinkIsGoneEvenAfterACacheHitAndIsNotCounted() throws Exception {
+        links.save(new Link("short-lived", "https://example.com", Instant.now(), Instant.now().plusSeconds(1)));
+        mvc.perform(get("/short-lived")).andExpect(status().isFound());
+        Thread.sleep(1200);
+        mvc.perform(get("/short-lived")).andExpect(status().isGone());
+        mvc.perform(get("/api/v1/links/short-lived/stats")).andExpect(jsonPath("$.total_clicks").value(1));
+    }
 
     private ResultActions create(String body) throws Exception {
         return mvc.perform(post("/api/v1/links").contentType(MediaType.APPLICATION_JSON).content(body));

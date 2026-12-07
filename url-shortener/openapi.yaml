@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: URL Shortener API
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /healthz:
     get:
@@ -19,7 +19,7 @@ paths:
       responses:
         "201": {description: Created, content: {application/json: {schema: {$ref: "#/components/schemas/Link"}}}}
         "400": {description: Invalid URL or alias, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
-        "409": {description: Alias already taken}
+        "409": {description: Alias already taken (alias_conflict)}
   /api/v1/links/{code}:
     parameters:
       - {name: code, in: path, required: true, schema: {type: string}}
@@ -27,6 +27,7 @@ paths:
       summary: Get link metadata
       responses:
         "200": {description: OK, content: {application/json: {schema: {$ref: "#/components/schemas/Link"}}}}
+        "410": {description: Link expired}
         "404": {description: Not found}
     delete:
       summary: Delete a link
@@ -48,6 +49,7 @@ paths:
       summary: Redirect to the target URL (records a click)
       responses:
         "302": {description: Redirect}
+        "410": {description: Link expired}
         "404": {description: Not found}
 components:
   schemas:
@@ -57,6 +59,7 @@ components:
       properties:
         url: {type: string, format: uri, maxLength: 2048}
         alias: {type: string, pattern: "^[A-Za-z0-9_-]{3,32}$"}
+        ttl_seconds: {type: integer, minimum: 60, maximum: 31536000}
     Link:
       type: object
       properties:
@@ -65,6 +68,7 @@ components:
         target_url: {type: string}
         created_at: {type: string, format: date-time}
         click_count: {type: integer}
+        expires_at: {type: string, format: date-time, nullable: true}
     Stats:
       type: object
       properties:

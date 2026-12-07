@@ -45,7 +45,7 @@ public class WorkflowService {
 
     private static final Logger LOG = LoggerFactory.getLogger(WorkflowService.class);
     private static final Set<String> SCENARIOS = Set.of("greenfield", "brownfield", "ambiguous");
-    /** Scenarios that change existing code; their workspace starts as a copy of url-shortener/. */
+    /** Scenarios that change existing code; their workspace starts as a copy of the v1 product. */
     private static final Set<String> CHANGES_EXISTING = Set.of("brownfield", "ambiguous");
 
     private final SdlcProperties properties;
@@ -212,7 +212,7 @@ public class WorkflowService {
     private void seed(String runId, Path workspace) {
         List<String> files = ExistingProject.copyInto(properties.existingProject(), workspace);
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("source", "url-shortener");
+        data.put("source", "scenarios/greenfield/workspace");
         data.put("files", files.size());
         data.put("workspace_hash", WorkspaceHash.of(new Workspace(workspace)));
         audits.of(runId).record("workspace_seeded", null, "orchestrator", data);

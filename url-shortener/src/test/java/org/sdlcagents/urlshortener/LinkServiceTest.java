@@ -30,6 +30,12 @@ class LinkServiceTest {
     }
 
     @Test
+    void linksWithoutExpiryStayValid() {
+        Link link = new Link("code", "https://example.com", java.time.Instant.now());
+        assertEquals(null, link.getExpiresAt());
+    }
+
+    @Test
     void rateLimitIsPerClientAndPerMinute() {
         RateLimitFilter filter = new RateLimitFilter(2);
         assertTrue(filter.allow("a", 0));

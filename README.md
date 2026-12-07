@@ -4,8 +4,8 @@ A Java prototype that takes a written requirement through requirements, design, 
 release readiness, and stops where a person has to decide. The product it builds and then changes is a URL
 shortener ([`url-shortener/`](url-shortener/)).
 
-**Principle:** agents execute within autonomy boundaries; humans own the approvals. An agent can only
-propose file edits. A policy check runs before anything is written, and design and release need a
+**Principle:** agents do the work inside fixed limits, and people make the calls that matter. An agent can
+only propose file edits. A policy check runs before anything is written, and design and release need a
 decision from a named approver.
 
 Stack: Java 21, Spring Boot 4, Spring AI 2, LangGraph4j, Resilience4j, H2, Maven. No Docker, no external
@@ -84,8 +84,9 @@ shell or Git Bash:
 BASE=http://127.0.0.1:8080/workflows
 JSON='Content-Type: application/json'
 
-# start: returns a runId. "autoApprove" must be sent. "requirement" defaults to scenarios/<scenario>/requirement.txt
-curl -X POST $BASE -H "$JSON" -d '{"scenario":"greenfield","autoApprove":false}'
+# start: returns a runId. "autoApprove" is optional (default false: a human decides).
+# "requirement" is optional too and defaults to scenarios/<scenario>/requirement.txt
+curl -X POST $BASE -H "$JSON" -d '{"scenario":"greenfield"}'
 ID=greenfield-xxxxxxxx
 
 # poll until "executing" is false; "pendingApprovals" says what is waiting
@@ -110,7 +111,7 @@ In PowerShell:
 
 ```powershell
 $base = 'http://127.0.0.1:8080/workflows'
-$run = Invoke-RestMethod -Method Post $base -ContentType 'application/json' -Body '{"scenario":"greenfield","autoApprove":false}'
+$run = Invoke-RestMethod -Method Post $base -ContentType 'application/json' -Body '{"scenario":"greenfield"}'
 $id = $run.runId
 Invoke-RestMethod "$base/$id"
 Invoke-RestMethod -Method Post "$base/$id/approvals/design_approval" -ContentType 'application/json' -Body '{"decision":"approve","approver":"alice"}'
@@ -123,14 +124,15 @@ For the ambiguous scenario the first checkpoint is `clarify`. Approving it accep
 
 ## Assessment requirements, code and proof
 
-Section 4 of the brief. Class names are under `org.sdlcagents`; "core", "agents" and "app" are the
+The assessment's eight core requirements, summarised in my own words (the brief itself is not part of
+this repository). Class names are under `org.sdlcagents`; "core", "agents" and "app" are the
 `orchestrator-*` modules.
 
 | # | Requirement | Where in the code | Test that proves it |
 |---|---|---|---|
-| 1 | Requirement understanding | agents `RequirementsAgent`, `AmbiguityLint`, `ClarifyAgent` | `SdlcScenarioTest.ambiguousRequestStopsForAHumanBeforeAnyCodeIsWritten`, `WorkflowApiTest.ambiguousRequirementStopsEvenWithAutoApprove` |
-| 2 | Task decomposition | agents `PlannerAgent`, `PlanCompletenessGate`; core `TaskDag` | `PlannerAgentTest`, `TaskDagTest` |
-| 3 | Codebase reasoning | agents `CodebaseScanner`, `CodebaseAnalysisAgent`, `ExistingProject` | `SdlcScenarioTest.brownfieldAnalysesTheCodeAddsExpiryAndFixesTheAliasBug` |
+| 1 | Make sense of the request and spot what is unclear | agents `RequirementsAgent`, `AmbiguityLint`, `ClarifyAgent` | `SdlcScenarioTest.ambiguousRequestStopsForAHumanBeforeAnyCodeIsWritten`, `WorkflowApiTest.ambiguousRequirementStopsEvenWithAutoApprove` |
+| 2 | Break the work into ordered tasks | agents `PlannerAgent`, `PlanCompletenessGate`; core `TaskDag` | `PlannerAgentTest`, `TaskDagTest` |
+| 3 | Work out what a change touches in existing code | agents `CodebaseScanner`, `CodebaseAnalysisAgent`, `ExistingProject` | `SdlcScenarioTest.brownfieldAnalysesTheCodeAddsExpiryAndFixesTheAliasBug` |
 | 4 | **Orchestration**: dependency graph, entry/exit gates | core `StageGraph`, `WorkflowEngine`, `StageExecutor`; agents `SdlcGraph` | `GovernanceRequirementsTest.requirement1_…`, `GatesTest` |
 | 4 | Parallel paths with a join | core `WorkflowEngine` (`fork_join`) | `requirement2_…`, `ParallelJoinTest` |
 | 4 | Shared context, decision lineage | core `WorkflowContext`, `DecisionRecord`; app JPA stores | `requirement3_…`, `PersistenceAndLineageTest`, `RestartTest` |
@@ -140,10 +142,10 @@ Section 4 of the brief. Class names are under `org.sdlcagents`; "core", "agents"
 | 4 | Audit and traceability | core `AuditLog`, `AuditVerifier` | `H2GovernanceTest.requirement7_…`, `AuditChainTest` |
 | 4 | Reliability metrics | core `RunMetrics` (success rate, retries, rollbacks, MTTR, latency) | `requirement8_…`, `RunMetricsTest` |
 | 4 | Re-planning on upstream change | core `StageExecutor` (fingerprints) | `requirement9_…`, `ReplanTest`, `ReplanScenarioTest` |
-| 5 | Engineering output | agents `ImplementationAgent`, `DocsAgent`; result in `url-shortener/` | `SdlcScenarioTest.greenfieldBuildsTheShortenerEndToEnd`, `LinkApiTest`, `LinkServiceTest` |
-| 6 | Validation and risk control | agents `TestAgent`, `SecurityReview`, `ReleaseReadinessAgent` | `SdlcScenarioTest.aProposedEditThatBreaksPolicyNeverReachesTheDisk`, `…failingTestsLoopBackThreeTimesThenRollBack` |
-| 7 | Controlled autonomy | core `GuardedWriter`, `ApprovalGateway`, `KillSwitch` | `DemoApprovalsTest`, `ApprovalCheckpointTest.approvalIsVoidWhenTheEvidenceChanges`, `WorkflowApiTest.anApprovalDoesNotRestartAHaltedRun` |
-| 8 | Final engineering summary | [`docs/ENGINEERING_SUMMARY.md`](docs/ENGINEERING_SUMMARY.md); per run: app `EngineeringSummary` | `WorkflowApiTest.pausesAtEachCheckpointAndIsResumedThroughTheApi` (saved `summary.md`) |
+| 5 | Deliver code, contract, tests and docs | agents `ImplementationAgent`, `DocsAgent`; result in `url-shortener/` | `SdlcScenarioTest.greenfieldBuildsTheShortenerEndToEnd`, `LinkApiTest`, `LinkServiceTest` |
+| 6 | Check results and contain risk | agents `TestAgent`, `SecurityReview`, `ReleaseReadinessAgent` | `SdlcScenarioTest.aProposedEditThatBreaksPolicyNeverReachesTheDisk`, `…failingTestsLoopBackThreeTimesThenRollBack` |
+| 7 | Agents act, people supervise | core `GuardedWriter`, `ApprovalGateway`, `KillSwitch` | `DemoApprovalsTest`, `ApprovalCheckpointTest.approvalIsVoidWhenTheEvidenceChanges`, `WorkflowApiTest.anApprovalDoesNotRestartAHaltedRun` |
+| 8 | Report the outcome | [`docs/ENGINEERING_SUMMARY.md`](docs/ENGINEERING_SUMMARY.md); per run: app `EngineeringSummary` | `WorkflowApiTest.pausesAtEachCheckpointAndIsResumedThroughTheApi` (saved `summary.md`) |
 
 What each of these does *not* cover is listed in
 [Testing and limitations](docs/TESTING_AND_LIMITATIONS.md#limitations).
@@ -187,9 +189,22 @@ the plan before approving it. If the provider fails, the release approval reques
 | `orchestrator-core/` | graph, engine, gates, policy, approvals, audit, metrics, re-planning |
 | `orchestrator-agents/` | the agents, the SDLC graph, mock model, model resilience, fault drills |
 | `orchestrator-app/` | REST API, demo command, H2 persistence, profiles |
-| `url-shortener/` | the greenfield output, unchanged. It contains one planted bug that brownfield fixes |
+| `url-shortener/` | the finished product (v2): the brownfield output, unchanged |
 | `scenarios/` | requirement texts and saved run evidence |
+| `scenarios/greenfield/workspace/` | the greenfield output (v1), where brownfield and ambiguous runs start |
 | `policy/` | policy rules and the demo approvals |
+
+## The two versions of the shortener
+
+| Version | Where | What it is |
+|---|---|---|
+| v1 | [`scenarios/greenfield/workspace/`](scenarios/greenfield/workspace/) | What greenfield produced. It has one **planted bug**: a taken custom alias returns HTTP 500 |
+| v2 | [`url-shortener/`](url-shortener/) | What brownfield made of v1: link expiry, and a taken alias returns 409 (`LinkApiTest.takenAliasIsAConflictNotAServerError`) |
+
+Every brownfield and ambiguous run copies v1 into its own workspace, so the demo always has the bug to
+find and fix. A run never writes into either folder.
+
+To start the finished product: `java -jar url-shortener/target/url-shortener-1.0.0.jar` after a build.
 
 ## Documents
 

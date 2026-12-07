@@ -27,6 +27,9 @@ public class Link {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "expires_at")
+    private Instant expiresAt;
+
     protected Link() {
     }
 
@@ -34,6 +37,15 @@ public class Link {
         this.code = code;
         this.targetUrl = targetUrl;
         this.createdAt = createdAt;
+    }
+
+    public Link(String code, String targetUrl, Instant createdAt, Instant expiresAt) {
+        this(code, targetUrl, createdAt);
+        this.expiresAt = expiresAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
     }
 
     public String getCode() {

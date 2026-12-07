@@ -31,6 +31,28 @@ public class ApiExceptionHandler {
         }
     }
 
+    public static class LinkExpiredException extends RuntimeException {
+        public LinkExpiredException(String code) {
+            super("link has expired: " + code);
+        }
+    }
+
+    public static class InvalidTtlException extends RuntimeException {
+        public InvalidTtlException(String message) {
+            super(message);
+        }
+    }
+
+    @ExceptionHandler(LinkExpiredException.class)
+    public ResponseEntity<Map<String, Object>> expired(LinkExpiredException e) {
+        return error(HttpStatus.GONE, "link_expired", e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidTtlException.class)
+    public ResponseEntity<Map<String, Object>> invalidTtl(InvalidTtlException e) {
+        return error(HttpStatus.BAD_REQUEST, "invalid_ttl", e.getMessage());
+    }
+
     @ExceptionHandler(LinkNotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(LinkNotFoundException e) {
         return error(HttpStatus.NOT_FOUND, "not_found", e.getMessage());

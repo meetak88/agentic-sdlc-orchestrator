@@ -1,8 +1,8 @@
 # CLAUDE.md — Agentic SDLC Orchestrator (Java) for a URL Shortener
 
 ## Goal
-Interview take-home (Java AI role). Build a working prototype of an **agentic SDLC orchestration system** in Java that turns a requirement into a reviewable engineering outcome (requirements -> design -> plan -> code -> tests -> docs -> release readiness), with governance. The product the agents build/change is a **URL shortener** (Java, Spring Boot).
-The full brief is in `docs/assessment.pdf`. The reference design (Python, by a colleague, used with permission) is in `D:\dev\reference\software-development-agent`. Port the reference design's logic to Java (engine, graph, approvals, audit chain, re-plan, LLM resilience). Reuse policy/policy.json, openapi.yaml and scenario requirement texts as-is. Write all docs in fresh wording.
+Interview take-home (Java AI role). Build a working prototype of an **agentic SDLC orchestration system** in Java that takes a written requirement through to reviewable, releasable work (requirements -> design -> plan -> code -> tests -> docs -> release readiness), with governance. The product the agents build/change is a **URL shortener** (Java, Spring Boot).
+The full brief is in `docs/assessment.pdf` (kept locally only: gitignored, never commit it). The reference design (Python, by a colleague, used with permission) is in `D:\dev\reference\software-development-agent`. Port the reference design's logic to Java (engine, graph, approvals, audit chain, re-plan, LLM resilience). Reuse policy/policy.json, openapi.yaml and scenario requirement texts as-is. Write all docs in fresh wording.
 
 ## Hard constraints
 - Java 21, Spring Boot 4, Spring AI 2.x, LangGraph4j, Resilience4j, H2 + Spring Data JPA, Spring Boot simple cache (ConcurrentMapCacheManager, no extra library), Micrometer/Actuator, JUnit 5.
@@ -49,7 +49,7 @@ implement -> PARALLEL { unit+integration tests, security/policy review, docs } -
 Test failure -> back to implement, max 3 attempts -> rollback to last snapshot -> safe stop.
 
 ## Governance requirements (each needs a JUnit test proving it)
-1. Explicit dependency graph with entry/exit gates per stage.
+1. A declared stage dependency graph; every stage has its entry and exit checks.
 2. Parallel paths with synchronization (join).
 3. Shared `WorkflowContext` persisted after every stage; `DecisionRecord` lineage (decision, reason, basedOn).
 4. Human approval checkpoints: workflow pauses in `AWAITING_APPROVAL`; REST `POST /workflows/{id}/approvals/{checkpoint}` approve/deny; resume reuses completed work.

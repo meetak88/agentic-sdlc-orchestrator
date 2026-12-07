@@ -81,8 +81,8 @@ final class SdlcRun {
         return engine.run();
     }
 
-    void seedFromUrlShortener() {
-        ExistingProject.copyInto(Path.of("..", "url-shortener"), workspace());
+    void seedFromGreenfieldOutput() {
+        ExistingProject.copyInto(Path.of("..", "scenarios", "greenfield", "workspace"), workspace());
     }
 
     Path workspace() {

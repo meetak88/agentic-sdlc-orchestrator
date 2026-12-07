@@ -14,7 +14,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.sdlcagents.agents.mock.MockChatModel;
-import org.sdlcagents.agents.mock.MockTemplates;
 import org.sdlcagents.agents.testing.BuildResult;
 import org.sdlcagents.agents.testing.BuildRunner;
 import org.sdlcagents.agents.testing.MavenBuildRunner;
@@ -38,19 +37,10 @@ class ReplanScenarioTest {
     }
 
     @Test
-    void urlShortenerModuleIsTheGreenfieldOutput() throws IOException {
-        for (String file : MockTemplates.v1Files()) {
-            String actual = Files.readString(Path.of("..", "url-shortener", file)).replace("\r\n", "\n");
-            assertEquals(MockTemplates.read("v1/" + file), actual,
-                    file + ": the brownfield and ambiguous mocks edit url-shortener/ by exact match");
-        }
-    }
-
-    @Test
     void revisedAnswersRerunOnlyWhatDependsOnThem() throws IOException {
         String requirement = Files.readString(Path.of("..", "scenarios", "ambiguous", "requirement.txt"));
         SdlcRun run = new SdlcRun(dir);
-        run.seedFromUrlShortener();
+        run.seedFromGreenfieldOutput();
         assertEquals(RunStatus.AWAITING_APPROVAL, run.run("ambiguous", requirement, new MockChatModel(), green()));
 
         new ApprovalGateway(SdlcRun.RUN_ID, run.approvalStore)

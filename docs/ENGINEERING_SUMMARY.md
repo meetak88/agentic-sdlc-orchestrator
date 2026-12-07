@@ -2,8 +2,8 @@
 
 ## Plan and rationale
 
-**Goal:** turn a requirement into a reviewable engineering outcome, with agents doing the work and people
-keeping control. The product is a URL shortener.
+**Goal:** take a written request all the way to something an engineer can review and release, with agents
+doing the work and people keeping control. The product is a URL shortener.
 
 **Approach:** put the control logic in plain, testable Java and treat every model answer as untrusted data.
 Agents return structured records and edit sets; the orchestrator owns routing, gates, policy, approvals,
@@ -23,7 +23,8 @@ so that anyone can run everything without a key.
 | Artifact | Where |
 |---|---|
 | Orchestrator (engine, agents, app) | `orchestrator-core/`, `orchestrator-agents/`, `orchestrator-app/` |
-| Generated product: code, Flyway schema, OpenAPI contract, tests | [`url-shortener/`](../url-shortener/) |
+| Finished product (v2): code, Flyway schema, OpenAPI contract, tests | [`url-shortener/`](../url-shortener/) |
+| Greenfield output (v1), the starting point for changes | [`scenarios/greenfield/workspace/`](../scenarios/greenfield/workspace/) |
 | Policy and demo approvals | [`policy/`](../policy/) |
 | Evidence per run: audit log, metrics, summary, release report | [`scenarios/`](../scenarios/) |
 | Architecture, scenarios, testing and limitations, decisions | [`docs/`](.) |
@@ -31,7 +32,7 @@ so that anyone can run everything without a key.
 
 ## Validation
 
-- 146 automated tests, offline and without a key, including one per governance requirement.
+- 152 automated tests, offline and without a key, including one per governance requirement.
 - Greenfield, brownfield and ambiguous (with re-plan) completed end to end with real Maven builds
   (10, 14 and 11 product tests; line coverage 0.95).
 - Four fault drills behaved as intended: fallback after an outage, rollback after three failed attempts, a
@@ -63,8 +64,8 @@ before a halt takes effect; H2 and local files instead of shared infrastructure.
 
 - **The real model and Langfuse have never been run.** All demonstrated results come from fixed mock
   answers, so they show orchestration and control, not the quality of generated engineering.
-- **The shipped shortener has one planted defect** (a taken alias returns 500) that its tests and release
-  gate do not catch.
+- **Release gates can pass defective code.** v1 carries a planted defect (a taken alias returns 500) that
+  its tests and release gate do not catch; the shipped v2 has it fixed.
 - The coding agent writes all files in one step; planned tasks are validated but not executed separately.
 - No authentication, no sandbox, no latency measurement; the CI workflow and Mac/Linux are untested.
 

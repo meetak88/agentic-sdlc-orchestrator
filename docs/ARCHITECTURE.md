@@ -33,7 +33,7 @@ flowchart TB
     db[("H2")]
     workspace[/"run workspace"/]
     saved[/"scenarios folder"/]
-    product[/"url-shortener module"/]
+    product[/"v1 product: scenarios/greenfield/workspace"/]
 
     operator --> entry --> service
     service --> engine

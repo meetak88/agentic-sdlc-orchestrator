@@ -2,14 +2,14 @@
 
 ## Testing approach
 
-`mvnw.cmd verify` runs everything: 146 tests, no API key, offline after the first build.
+`mvnw.cmd verify` runs everything: 152 tests, no API key, offline after the first build.
 
 | Layer | Tests | What it checks |
 |---|---|---|
 | `orchestrator-core` | 95 | Governance with fake agents: graph, gates, joins, approvals, retries, rollback, policy, audit chain, metrics, re-planning |
-| `orchestrator-agents` | 21 | The real SDLC graph with the mock model, model resilience, fault drills, re-plan. Several tests build the generated product with real Maven |
-| `orchestrator-app` | 20 | REST API, demo flags and drills, H2 persistence, restart, profile wiring (Maven replaced by a stand-in) |
-| `url-shortener` | 10 | The generated product's own unit and MockMvc tests |
+| `orchestrator-agents` | 22 | The real SDLC graph with the mock model, model resilience, fault drills, re-plan. Several tests build the generated product with real Maven |
+| `orchestrator-app` | 21 | REST API, demo flags and drills, H2 persistence, restart, profile wiring (Maven replaced by a stand-in) |
+| `url-shortener` | 14 | The finished product's unit and MockMvc tests, including 409 for a taken alias |
 
 The principle: governance is tested without any model, so a rule holds whatever an agent returns. Agent
 tests then show that the real graph uses those rules.
@@ -21,7 +21,7 @@ the [README](../README.md#assessment-requirements-code-and-proof).
 Checked by hand, not by an automated test:
 - every demo command and drill with real Maven (outputs saved under `scenarios/`);
 - a run paused from the command line and finished through the REST API;
-- the planted alias defect, reproduced against the built `url-shortener` jar.
+- the planted alias defect, reproduced against a jar built from v1.
 
 Not tested at all: the live Anthropic API, a Langfuse server, the CI workflow, Mac and Linux, load or
 latency.
@@ -45,7 +45,8 @@ latency.
 - The requirement is short plain text; no attached documents or ticket system.
 - The target is a single Maven module in Java, small enough to put the relevant files into a prompt.
 - "Release" means ready for a human to ship. Nothing is deployed.
-- `url-shortener/` is the baseline for every change, and a single instance of it is enough.
+- The saved v1 product is the baseline for every demonstrated change, and a single instance of the
+  shortener is enough.
 - Policy, the demo approvals file and the build wrapper are trusted; agents may not edit them.
 
 ## Limitations
@@ -57,9 +58,11 @@ latency.
   not fit in the 16,000 output tokens of one call. Langfuse export is unverified.
 - **Mock results say nothing about model quality.** Plans, code and notes are fixed fixtures.
 - **Acceptance criteria are not traced to tests.** The gates check that criteria exist and that tests pass,
-  not that a test covers each criterion. The planted alias defect passes the greenfield release gate.
-- **`url-shortener/` ships with that defect.** A taken custom alias returns HTTP 500. Brownfield fixes it
-  in its own workspace; the fix is not copied back.
+  not that a test covers each criterion. The planted alias defect in v1 passes the greenfield release gate.
+- **Adopting a run's output is manual.** `url-shortener/` was copied by hand from a brownfield run; no
+  stage delivers changes to the repository.
+- **The product's version number was not raised.** Its readme and release notes say 1.1.0, but the POM
+  still says 1.0.0, because the plan did not include a POM change.
 - **Non-functional requirements are not verified.** The 50 ms redirect target is never measured.
 - **Planned tasks are not executed one by one.** The task graph is validated and approved, but the coding
   agent writes all files in one step.
@@ -68,9 +71,11 @@ latency.
 
 ### Mock behaviour
 
-- Brownfield and ambiguous edits replace whole files and only apply to `url-shortener/` as generated.
-  Changing that module by hand breaks them; `ReplanScenarioTest.urlShortenerModuleIsTheGreenfieldOutput`
-  reports it.
+- Brownfield and ambiguous edits replace whole files and only apply to v1 exactly as generated, so they
+  always start from the saved copy, never from `url-shortener/`. The ambiguous result therefore lacks
+  expiry and the alias fix.
+- `ShippedProductTest` fails the build if `url-shortener/` or the v1 copy is edited by hand. Evolving the
+  product further means changing the templates or relaxing that test.
 - The ambiguous mock knows two answer sets: the assumed defaults, and `code_length` starting with `10`.
   Other answers are recorded and re-plan the run, but produce the default design.
 - The URL check added by the ambiguous run does not resolve host names, so a public name that points at an
@@ -81,7 +86,6 @@ latency.
 - **Generated code is not sandboxed.** Credential-like variables are removed from the build's environment,
   but the code can read files and use the network. A POM change needs approval; plugins inside an approved
   POM are not checked.
-- **`autoApprove` is mandatory when starting a run.** A body without it is rejected with HTTP 400.
 - **No authentication on the REST API.** It listens on 127.0.0.1 only. The approver name is whatever the
   caller sends.
 - **Audit tail truncation.** Editing, re-ordering or removing events inside the log is detected. Deleting
@@ -93,6 +97,10 @@ latency.
 
 ### Reliability and operations
 
+- **A product test can depend on timing.** `linkCreationIsRateLimitedPerClientAddress` counts requests in a
+  wall-clock minute, so it fails if the minute changes while it runs. One full verify also saw the
+  ambiguous re-plan test loop back after a failed inner build that passed on rerun. The inner log was not
+  kept, so this test is the suspected cause, not a confirmed one.
 - **A run whose process died shows `RUNNING`** until someone calls `resume`.
 - **Only infrastructure failures of a test run are retried** (a timeout, or the drill). A test that fails
   now and then counts as a real failure and goes back to the coding agent.
@@ -112,7 +120,8 @@ latency.
   the demo command; its automated test uses a stand-in build.
 - `mvnw install -DskipTests` is needed before the demo command, and again after changing core or agents.
 - Every run overwrites its folder under `scenarios/`, including REST runs, so using the app changes tracked
-  files.
+  files. The v1 copy under `scenarios/greenfield/workspace/` is not one of them: a new greenfield run does
+  not refresh it.
 - `.github/workflows/ci.yml` has never run, and the Linux path of the nested build is untested.
 - Terminal approval prompts from the reference were not ported; decisions go through the REST API.
 

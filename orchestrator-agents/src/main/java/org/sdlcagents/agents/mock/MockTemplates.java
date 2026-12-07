@@ -24,7 +24,7 @@ public final class MockTemplates {
     private MockTemplates() {
     }
 
-    /** The files of the greenfield product, i.e. what {@code url-shortener/} holds. */
+    /** The files of the greenfield product, as saved in {@code scenarios/greenfield/workspace/}. */
     public static List<String> v1Files() {
         return V1_FILES;
     }

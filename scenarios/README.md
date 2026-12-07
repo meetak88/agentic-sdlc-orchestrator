@@ -48,17 +48,19 @@ In the audit log:
 - `fork` and `join` around `tests`, `security_review` and `docs`
 - `approval` at `release_approval`
 
-The generated product is the content of `url-shortener/`. It has one planted defect, which its own tests do
-not cover: creating a custom alias that is already taken returns HTTP 500.
+The generated product (v1) is saved in `greenfield/workspace/`. It has one planted defect, which its own
+tests do not cover: creating a custom alias that is already taken returns HTTP 500. The saved copy is part
+of the repository; running the demo again does not replace it.
 
 ### brownfield: add link expiry and fix the alias bug
 
 Command: `demo brownfield --auto-approve`. Output: `brownfield/`. Ends `COMPLETED`, 14 tests.
 
-The workspace starts as a copy of `url-shortener/`.
+The workspace starts as a copy of `greenfield/workspace/` (v1, with the bug). The result of this run is what
+`url-shortener/` contains (v2). `ambiguous` and the drills start from v1 too.
 
 In the audit log:
-- `workspace_seeded` first, with `source: url-shortener` and a hash of the copied files
+- `workspace_seeded` first, with `source: scenarios/greenfield/workspace` and a hash of the copied files
 - `fork` of `requirements` and `codebase_analysis`, joined before `design`
 - `decision` of `codebase_analysis`: the existing files that are impacted
 - `change_grant` for the new migration and `application.yml`

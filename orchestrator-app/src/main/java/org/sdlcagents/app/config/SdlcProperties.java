@@ -35,9 +35,9 @@ public record SdlcProperties(@DefaultValue(".") String home, @DefaultValue("runs
         return homePath().resolve("policy").resolve("policy.json");
     }
 
-    /** The product that brownfield changes start from. */
+    /** The code that brownfield and ambiguous runs start from: the saved greenfield (v1) output. */
     public Path existingProject() {
-        return homePath().resolve("url-shortener");
+        return homePath().resolve("scenarios").resolve("greenfield").resolve("workspace");
     }
 
     public Path demoApprovalsFile() {
