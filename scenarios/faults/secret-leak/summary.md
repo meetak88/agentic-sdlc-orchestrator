@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-f1419509`
+- Run: `brownfield-71cdd147`
 - Status: **FAILED** (stage 'implement' failed: policy violation: SEC-001: hard-coded secret (src/main/java/org/sdlcagents/urlshortener/LinkService.java); JSEC-004: hard-coded password or token: read it from the environment or a secret store (src/main/java/org/sdlcagents/urlshortener/LinkService.java))
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -20,13 +20,13 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.066 |
-| requirements | intake | SUCCEEDED | 1 | 0.238 |
+| intake |  | SUCCEEDED | 1 | 0.069 |
+| requirements | intake | SUCCEEDED | 1 | 0.25 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.214 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.031 |
-| plan | design | SUCCEEDED | 1 | 0.048 |
-| implement | plan, design | FAILED | 1 | 0.074 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.224 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.039 |
+| plan | design | SUCCEEDED | 1 | 0.05 |
+| implement | plan, design | FAILED | 1 | 0.079 |
 | security_review | implement | PENDING | 0 | 0.0 |
 | tests | implement | PENDING | 0 | 0.0 |
 | docs | implement | PENDING | 0 | 0.0 |
@@ -47,12 +47,12 @@ Existing clients and existing data must keep working (backward compatible, no do
 | Id | Stage | Decision | Reason | Based on | By |
 |---|---|---|---|---|---|
 | D-INT-1 | intake | Treat request as brownfield | based on the Java sources in the workspace |  | agent |
-| D-COD-1 | codebase_analysis | 6 existing files impacted | MOCK: expiry touches the entity, service, controller and error handling; the alias check is missing in LinkService.create. |  | agent |
+| D-COD-1 | codebase_analysis | 7 existing files impacted | MOCK: expiry touches the entity, service, controller and error handling; the alias check is missing in LinkService.create. |  | agent |
 | D-REQ-1 | requirements | Normalised into 3 functional and 1 non-functional requirements | 0 ambiguity findings, 1 assumptions |  | agent |
 | D-REQ-2 | requirements | A-1: Are stats of expired links still visible? | assumed: Yes | D-REQ-1 | agent |
 | D-DES-1 | design | Check expiry outside the cached method | A cached entry can outlive its expiry | D-REQ-1, D-REQ-2, D-COD-1 | agent |
 | D-DES-2 | design | Keep the unique constraint as the final alias guard | Two requests can pass the existence check together | D-REQ-1, D-REQ-2, D-COD-1 | agent |
-| D-PLA-1 | plan | 6 tasks; protected paths [src/main/resources/db/migration/V2__add_link_expiry.sql, src/main/resources/application.yml]; new dependencies [] | Add link expiry (new column via migration) and fix the custom-alias collision bug. No new dependencies. | D-DES-1, D-DES-2 | agent |
+| D-PLA-1 | plan | 6 tasks; protected paths [pom.xml, src/main/resources/db/migration/V2__add_link_expiry.sql, src/main/resources/application.yml]; new dependencies [] | Add link expiry (new column via migration) and fix the custom-alias collision bug. No new dependencies. | D-DES-1, D-DES-2 | agent |
 | D-PLA-2 | plan | Approved checkpoint 'design_approval' | standing approval for unattended demo: plan, protected paths and new dependencies it lists | D-PLA-1 | demo-tech-lead |
 
 ## Changed files (0)
@@ -67,4 +67,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.644 | 0.833 | 0 | 0 | 0 | - | 0 |
+| 1 | 0.672 | 0.833 | 0 | 0 | 0 | - | 0 |

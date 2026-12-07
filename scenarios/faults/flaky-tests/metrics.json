@@ -1,9 +1,9 @@
 {
-  "runId" : "brownfield-f0948230",
+  "runId" : "brownfield-4ca8a8a6",
   "scenario" : "brownfield",
   "status" : "COMPLETED",
   "invocations" : [ {
-    "endToEndSeconds" : 55.206,
+    "endToEndSeconds" : 56.057,
     "stagesExecuted" : 10,
     "stageSuccessRate" : 1.0,
     "attempts" : 11,
@@ -21,19 +21,19 @@
     "replans" : 0,
     "feedbackLoops" : 0,
     "reusedStages" : 0,
-    "mttrSeconds" : 27.71,
+    "mttrSeconds" : 28.248,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "codebase_analysis" : 0.226,
-      "design" : 0.035,
-      "docs" : 0.071,
-      "implement" : 0.117,
-      "intake" : 0.065,
-      "plan" : 0.051,
-      "release_readiness" : 26.763,
-      "requirements" : 0.253,
+      "codebase_analysis" : 0.229,
+      "design" : 0.033,
+      "docs" : 0.069,
+      "implement" : 0.122,
+      "intake" : 0.068,
+      "plan" : 0.052,
+      "release_readiness" : 27.063,
+      "requirements" : 0.256,
       "security_review" : 0.063,
-      "tests" : 27.723
+      "tests" : 28.262
     }
   } ]
 }

@@ -63,7 +63,7 @@ In the audit log:
 - `workspace_seeded` first, with `source: scenarios/greenfield/workspace` and a hash of the copied files
 - `fork` of `requirements` and `codebase_analysis`, joined before `design`
 - `decision` of `codebase_analysis`: the existing files that are impacted
-- `change_grant` for the new migration and `application.yml`
+- `change_grant` for the new migration, `application.yml` and `pom.xml`
 
 ### ambiguous: "Make links more secure"
 

@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-f0948230`
+- Run: `brownfield-4ca8a8a6`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -20,17 +20,17 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.065 |
-| requirements | intake | SUCCEEDED | 1 | 0.253 |
+| intake |  | SUCCEEDED | 1 | 0.068 |
+| requirements | intake | SUCCEEDED | 1 | 0.256 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.226 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.035 |
-| plan | design | SUCCEEDED | 1 | 0.051 |
-| implement | plan, design | SUCCEEDED | 1 | 0.117 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.229 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.033 |
+| plan | design | SUCCEEDED | 1 | 0.052 |
+| implement | plan, design | SUCCEEDED | 1 | 0.122 |
 | security_review | implement | SUCCEEDED | 1 | 0.063 |
-| tests | implement | SUCCEEDED | 2 | 27.723 |
-| docs | implement | SUCCEEDED | 1 | 0.071 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.763 |
+| tests | implement | SUCCEEDED | 2 | 28.262 |
+| docs | implement | SUCCEEDED | 1 | 0.069 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 27.063 |
 
 ## Approvals
 
@@ -48,36 +48,37 @@ Existing clients and existing data must keep working (backward compatible, no do
 | Id | Stage | Decision | Reason | Based on | By |
 |---|---|---|---|---|---|
 | D-INT-1 | intake | Treat request as brownfield | based on the Java sources in the workspace |  | agent |
-| D-COD-1 | codebase_analysis | 6 existing files impacted | MOCK: expiry touches the entity, service, controller and error handling; the alias check is missing in LinkService.create. |  | agent |
+| D-COD-1 | codebase_analysis | 7 existing files impacted | MOCK: expiry touches the entity, service, controller and error handling; the alias check is missing in LinkService.create. |  | agent |
 | D-REQ-1 | requirements | Normalised into 3 functional and 1 non-functional requirements | 0 ambiguity findings, 1 assumptions |  | agent |
 | D-REQ-2 | requirements | A-1: Are stats of expired links still visible? | assumed: Yes | D-REQ-1 | agent |
 | D-DES-1 | design | Check expiry outside the cached method | A cached entry can outlive its expiry | D-REQ-1, D-REQ-2, D-COD-1 | agent |
 | D-DES-2 | design | Keep the unique constraint as the final alias guard | Two requests can pass the existence check together | D-REQ-1, D-REQ-2, D-COD-1 | agent |
-| D-PLA-1 | plan | 6 tasks; protected paths [src/main/resources/db/migration/V2__add_link_expiry.sql, src/main/resources/application.yml]; new dependencies [] | Add link expiry (new column via migration) and fix the custom-alias collision bug. No new dependencies. | D-DES-1, D-DES-2 | agent |
+| D-PLA-1 | plan | 6 tasks; protected paths [pom.xml, src/main/resources/db/migration/V2__add_link_expiry.sql, src/main/resources/application.yml]; new dependencies [] | Add link expiry (new column via migration) and fix the custom-alias collision bug. No new dependencies. | D-DES-1, D-DES-2 | agent |
 | D-PLA-2 | plan | Approved checkpoint 'design_approval' | standing approval for unattended demo: plan, protected paths and new dependencies it lists | D-PLA-1 | demo-tech-lead |
-| D-IMP-1 | implement | Wrote 8 files | MOCK: link expiry and alias collision fix from reviewed templates. | D-PLA-1, D-PLA-2 | agent |
+| D-IMP-1 | implement | Wrote 9 files | MOCK: link expiry and alias collision fix from reviewed templates. | D-PLA-1, D-PLA-2 | agent |
 | D-DOC-1 | docs | Updated [openapi.yaml, README.md] | MOCK: contract and readme for v1.1. | D-IMP-1 | agent |
 | D-TES-1 | tests | 14 tests passed | Maven test on the workspace | D-IMP-1 | agent |
 | D-REL-1 | release_readiness | Release candidate 1.1.0 is ready | checklist computed from build, policy and change log | D-TES-1, D-DOC-1 | agent |
 | D-REL-2 | release_readiness | Approved checkpoint 'release_approval' | standing approval for unattended demo (UAT) | D-REL-1 | demo-release-manager |
 
-## Changed files (10)
+## Changed files (11)
 
 - `README.md`: 4 lines
 - `openapi.yaml`: 8 lines
+- `pom.xml`: 2 lines
 - `src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java`: 22 lines
 - `src/main/java/org/sdlcagents/urlshortener/Link.java`: 12 lines
 - `src/main/java/org/sdlcagents/urlshortener/LinkController.java`: 11 lines
 - `src/main/java/org/sdlcagents/urlshortener/LinkService.java`: 50 lines
 - `src/main/resources/application.yml`: 2 lines
 - `src/main/resources/db/migration/V2__add_link_expiry.sql`: 3 lines
-- `src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java`: 32 lines
+- `src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java`: 29 lines
 - `src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java`: 6 lines
 
 ## Test and release evidence
 
 - Tests: 14 run, 0 failures, 0 errors
-- Line coverage: 0.952
+- Line coverage: 0.953
 - [x] mvn verify succeeds
 - [x] tests pass
 - [x] line coverage >= 0.7
@@ -89,4 +90,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 55.206 | 1.0 | 1 | 0 | 0 | 27.71 | 0 |
+| 1 | 56.057 | 1.0 | 1 | 0 | 0 | 28.248 | 0 |

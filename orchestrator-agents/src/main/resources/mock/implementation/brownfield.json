@@ -1,6 +1,7 @@
 {
   "notes": "MOCK: link expiry and alias collision fix from reviewed templates.",
   "edits": [
+    {"path": "pom.xml", "op": "REPLACE", "findTemplate": "v1/pom.xml", "contentTemplate": "v2/pom.xml"},
     {"path": "src/main/resources/db/migration/V2__add_link_expiry.sql", "op": "CREATE", "contentTemplate": "v2/src/main/resources/db/migration/V2__add_link_expiry.sql"},
     {"path": "src/main/resources/application.yml", "op": "REPLACE", "findTemplate": "v1/src/main/resources/application.yml", "contentTemplate": "v2/src/main/resources/application.yml"},
     {"path": "src/main/java/org/sdlcagents/urlshortener/Link.java", "op": "REPLACE", "findTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/Link.java", "contentTemplate": "v2/src/main/java/org/sdlcagents/urlshortener/Link.java"},

@@ -204,7 +204,7 @@ the plan before approving it. If the provider fails, the release approval reques
 Every brownfield and ambiguous run copies v1 into its own workspace, so the demo always has the bug to
 find and fix. A run never writes into either folder.
 
-To start the finished product: `java -jar url-shortener/target/url-shortener-1.0.0.jar` after a build.
+To start the finished product: `java -jar url-shortener/target/url-shortener-1.1.0.jar` after a build.
 
 ## Documents
 

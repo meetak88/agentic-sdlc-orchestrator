@@ -79,14 +79,12 @@ class PlannerAgentTest {
     }
 
     @Test
-    void brownfieldMockPlanDeclaresMigrationAndYmlAndAddsNoDependency() {
+    void brownfieldMockPlanDeclaresPomYmlAndMigrationAndAddsNoDependency() {
         Plan plan = planFor("brownfield", new MockChatModel(), Map.of(), RunStatus.AWAITING_APPROVAL);
 
-        assertEquals(Set.of(RESOURCES + "application.yml", RESOURCES + "db/migration/V2__add_link_expiry.sql"),
+        assertEquals(Set.of("pom.xml", RESOURCES + "application.yml", RESOURCES + "db/migration/V2__add_link_expiry.sql"),
                 new TreeSet<>(plan.protectedPaths()));
-        assertEquals(List.of(), plan.newDependencies());
-        assertTrue(plan.tasks().stream().noneMatch(t -> t.files().contains("pom.xml")),
-                "brownfield leaves the build file alone");
+        assertEquals(List.of(), plan.newDependencies(), "the build file changes for the version only");
         assertEveryProtectedFileIsDeclared(plan);
         assertRequestCarriesTheDeclarations(plan);
     }

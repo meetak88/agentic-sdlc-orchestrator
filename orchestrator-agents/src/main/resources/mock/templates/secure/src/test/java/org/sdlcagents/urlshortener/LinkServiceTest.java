@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+
 import org.junit.jupiter.api.Test;
 
 class LinkServiceTest {
@@ -31,11 +33,13 @@ class LinkServiceTest {
 
     @Test
     void rateLimitIsPerClientAndPerMinute() {
-        RateLimitFilter filter = new RateLimitFilter(2);
+        // every timestamp is passed in, so the clock is never read
+        RateLimitFilter filter = new RateLimitFilter(2, Clock.systemUTC());
         assertTrue(filter.allow("a", 0));
         assertTrue(filter.allow("a", 1));
         assertFalse(filter.allow("a", 2));
         assertTrue(filter.allow("b", 2));
+        assertFalse(filter.allow("a", 59_999));
         assertTrue(filter.allow("a", 60_000));
         assertEquals(7, CodeGenerator.LENGTH);
     }

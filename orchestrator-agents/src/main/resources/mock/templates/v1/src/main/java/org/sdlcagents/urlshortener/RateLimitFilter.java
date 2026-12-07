@@ -2,6 +2,7 @@
 package org.sdlcagents.urlshortener;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,11 +26,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final PathPattern CREATE = PathPatternParser.defaultInstance.parse("/api/v1/links");
 
     private final int perMinute;
+    private final Clock clock;
     private final Map<String, Integer> counts = new HashMap<>();
     private long window;
 
-    public RateLimitFilter(@Value("${shortener.rate-limit-per-minute:60}") int perMinute) {
+    public RateLimitFilter(@Value("${shortener.rate-limit-per-minute:60}") int perMinute, Clock clock) {
         this.perMinute = perMinute;
+        this.clock = clock;
     }
 
     @Override
@@ -38,7 +41,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         boolean creating = "POST".equals(request.getMethod())
                 && CREATE.matches(PathContainer.parsePath(
                         request.getRequestURI().substring(request.getContextPath().length())));
-        if (creating && !allow(request.getRemoteAddr(), System.currentTimeMillis())) {
+        if (creating && !allow(request.getRemoteAddr(), clock.millis())) {
             response.setStatus(429);
             response.setHeader("Retry-After", "60");
             response.setContentType("application/json");

@@ -61,8 +61,6 @@ latency.
   not that a test covers each criterion. The planted alias defect in v1 passes the greenfield release gate.
 - **Adopting a run's output is manual.** `url-shortener/` was copied by hand from a brownfield run; no
   stage delivers changes to the repository.
-- **The product's version number was not raised.** Its readme and release notes say 1.1.0, but the POM
-  still says 1.0.0, because the plan did not include a POM change.
 - **Non-functional requirements are not verified.** The 50 ms redirect target is never measured.
 - **Planned tasks are not executed one by one.** The task graph is validated and approved, but the coding
   agent writes all files in one step.
@@ -97,10 +95,11 @@ latency.
 
 ### Reliability and operations
 
-- **A product test can depend on timing.** `linkCreationIsRateLimitedPerClientAddress` counts requests in a
-  wall-clock minute, so it fails if the minute changes while it runs. One full verify also saw the
-  ambiguous re-plan test loop back after a failed inner build that passed on rerun. The inner log was not
-  kept, so this test is the suspected cause, not a confirmed one.
+- **One product test still depends on timing.** `expiredLinkIsGoneEvenAfterACacheHitAndIsNotCounted` gives
+  a link one second to live and sleeps past it; a machine that stalls for a second before the first
+  request would fail it. The rate limiter reads an injected `Clock`, so its tests do not.
+- **Output of a failed inner build is not kept** by the agent tests, which makes a one-off failure there
+  hard to diagnose.
 - **A run whose process died shows `RUNNING`** until someone calls `resume`.
 - **Only infrastructure failures of a test run are retried** (a timeout, or the drill). A test that fails
   now and then counts as a real failure and goes back to the coding agent.

@@ -1,9 +1,9 @@
 {
-  "runId" : "ambiguous-398750bc",
+  "runId" : "ambiguous-2b512d97",
   "scenario" : "ambiguous",
   "status" : "COMPLETED",
   "invocations" : [ {
-    "endToEndSeconds" : 0.503,
+    "endToEndSeconds" : 0.508,
     "stagesExecuted" : 3,
     "stageSuccessRate" : 1.0,
     "attempts" : 4,
@@ -24,13 +24,13 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "clarify" : 0.014,
-      "codebase_analysis" : 0.224,
-      "intake" : 0.073,
-      "requirements" : 0.253
+      "clarify" : 0.019,
+      "codebase_analysis" : 0.226,
+      "intake" : 0.067,
+      "requirements" : 0.255
     }
   }, {
-    "endToEndSeconds" : 54.182,
+    "endToEndSeconds" : 54.1,
     "stagesExecuted" : 8,
     "stageSuccessRate" : 1.0,
     "attempts" : 7,
@@ -51,17 +51,17 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "clarify" : 0.008,
-      "design" : 0.029,
-      "docs" : 0.069,
-      "implement" : 0.07,
-      "plan" : 0.036,
-      "release_readiness" : 26.582,
-      "security_review" : 0.072,
-      "tests" : 27.363
+      "clarify" : 0.009,
+      "design" : 0.032,
+      "docs" : 0.054,
+      "implement" : 0.067,
+      "plan" : 0.038,
+      "release_readiness" : 26.669,
+      "security_review" : 0.058,
+      "tests" : 27.196
     }
   }, {
-    "endToEndSeconds" : 54.288,
+    "endToEndSeconds" : 53.835,
     "stagesExecuted" : 8,
     "stageSuccessRate" : 1.0,
     "attempts" : 8,
@@ -82,14 +82,14 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "design" : 0.026,
-      "docs" : 0.069,
-      "implement" : 0.136,
-      "plan" : 0.027,
-      "release_readiness" : 26.677,
-      "requirements" : 0.033,
-      "security_review" : 0.081,
-      "tests" : 27.304
+      "design" : 0.028,
+      "docs" : 0.073,
+      "implement" : 0.171,
+      "plan" : 0.025,
+      "release_readiness" : 26.362,
+      "requirements" : 0.036,
+      "security_review" : 0.084,
+      "tests" : 27.113
     }
   } ]
 }

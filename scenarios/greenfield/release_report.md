@@ -8,9 +8,9 @@ Ready: true
 - [x] line coverage >= 0.7: 0.957
 - [x] no blocking policy finding: []
 - [x] documentation updated: {files=[openapi.yaml, README.md]}
-- [x] change within policy limits: 20 files, 965 lines
+- [x] change within policy limits: 20 files, 998 lines
 
-## Changes (20 files, 965 lines)
+## Changes (20 files, 998 lines)
 - README.md: 11
 - openapi.yaml: 85
 - pom.xml: 90
@@ -23,14 +23,14 @@ Ready: true
 - src/main/java/org/sdlcagents/urlshortener/LinkController.java: 67
 - src/main/java/org/sdlcagents/urlshortener/LinkRepository.java: 13
 - src/main/java/org/sdlcagents/urlshortener/LinkService.java: 149
-- src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java: 67
+- src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java: 70
 - src/main/java/org/sdlcagents/urlshortener/RedirectController.java: 30
-- src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java: 13
+- src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java: 22
 - src/main/java/org/sdlcagents/urlshortener/UrlValidator.java: 30
 - src/main/resources/application.yml: 21
 - src/main/resources/db/migration/V1__create_links.sql: 18
-- src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java: 115
-- src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java: 42
+- src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java: 132
+- src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java: 46
 
 ## Highlights
 - MOCK: create, redirect, analytics, delete and health

@@ -1,6 +1,6 @@
 # Engineering summary: ambiguous
 
-- Run: `ambiguous-398750bc`
+- Run: `ambiguous-2b512d97`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -14,23 +14,23 @@ Make links more secure
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.073 |
-| requirements | intake | SUCCEEDED | 1 | 0.033 |
+| intake |  | SUCCEEDED | 1 | 0.067 |
+| requirements | intake | SUCCEEDED | 1 | 0.036 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.224 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.026 |
-| plan | design | SUCCEEDED | 1 | 0.027 |
-| implement | plan, design | SUCCEEDED | 1 | 0.136 |
-| security_review | implement | SUCCEEDED | 1 | 0.081 |
-| tests | implement | SUCCEEDED | 1 | 27.304 |
-| docs | implement | SUCCEEDED | 1 | 0.069 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.677 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.226 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.028 |
+| plan | design | SUCCEEDED | 1 | 0.025 |
+| implement | plan, design | SUCCEEDED | 1 | 0.171 |
+| security_review | implement | SUCCEEDED | 1 | 0.084 |
+| tests | implement | SUCCEEDED | 1 | 27.113 |
+| docs | implement | SUCCEEDED | 1 | 0.073 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.362 |
 
 ## Resumes and re-planning
 
 | Invocation | Reused | Run | Skipped |
 |---|---|---|---|
-| 2 | intake, requirements, codebase_analysis | clarify, design, plan, implement, docs, security_review, tests, release_readiness |  |
+| 2 | intake, requirements, codebase_analysis | clarify, design, plan, implement, tests, security_review, docs, release_readiness |  |
 | 3 | intake, codebase_analysis | requirements, design, plan, implement, tests, security_review, docs, release_readiness | clarify |
 
 ## Approvals
@@ -82,7 +82,7 @@ Make links more secure
 ## Test and release evidence
 
 - Tests: 11 run, 0 failures, 0 errors
-- Line coverage: 0.95
+- Line coverage: 0.951
 - [x] mvn verify succeeds
 - [x] tests pass
 - [x] line coverage >= 0.7
@@ -94,6 +94,6 @@ Make links more secure
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.503 | 1.0 | 0 | 0 | 0 | - | 0 |
-| 2 | 54.182 | 1.0 | 0 | 0 | 0 | - | 3 |
-| 3 | 54.288 | 1.0 | 0 | 0 | 0 | - | 2 |
+| 1 | 0.508 | 1.0 | 0 | 0 | 0 | - | 0 |
+| 2 | 54.1 | 1.0 | 0 | 0 | 0 | - | 3 |
+| 3 | 53.835 | 1.0 | 0 | 0 | 0 | - | 2 |

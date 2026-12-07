@@ -45,7 +45,7 @@ aliases, redirect, click analytics, delete, health; no raw IP addresses; p95 red
 `codebase_analysis` are skipped.
 
 **Validation:** all gates in [ARCHITECTURE.md](ARCHITECTURE.md#gates); `mvn test` and `mvn verify` on the
-generated project (10 tests, line coverage 0.95); 20 files, 965 lines, within policy limits.
+generated project (10 tests, line coverage 0.95); 20 files, 998 lines, within policy limits.
 
 **Audit log:** two `stage_skipped`; `approval` followed by `change_grant`; `snapshot` before the first
 write; two `edits_applied` (code, then docs); `fork` and `join`; a second `approval`.
@@ -65,19 +65,21 @@ included.
 **Decomposition**
 - Three functional requirements and one on backward compatibility.
 - Codebase analysis scans the Java sources for packages, routes and entities, then names the impacted
-  files: `Link`, `LinkService`, `LinkController`, `ApiExceptionHandler`, `application.yml`, `openapi.yaml`.
+  files: `Link`, `LinkService`, `LinkController`, `ApiExceptionHandler`, `application.yml`, `openapi.yaml`,
+  `pom.xml`.
   Risks: cached links must be re-checked for expiry; the new column must be nullable.
 - Six tasks: migration and settings → entity and service → API → regression tests, then contract and readme.
-- Declared for approval: the new migration and `application.yml`. No new dependency.
+- Declared for approval: the new migration, `application.yml` and `pom.xml` (version 1.1.0 only). No new
+  dependency.
 
 **Path:** as greenfield, but `codebase_analysis` runs in parallel with `requirements` and both join at
 `design`.
 
 **Validation:** 14 tests, including expiry after a cache hit and the 409 regression test; line coverage
-0.95; 10 files, 150 lines. The result is what `url-shortener/` now contains.
+0.95; 11 files, 149 lines. The result is what `url-shortener/` now contains.
 
 **Audit log:** `workspace_seeded` with the source folder and a hash of the copied code; first `fork` is
-requirements with codebase_analysis; the `decision` of the analysis; `change_grant` names the two files.
+requirements with codebase_analysis; the `decision` of the analysis; `change_grant` names the three files.
 
 ## 3. Ambiguous: "Make links more secure"
 

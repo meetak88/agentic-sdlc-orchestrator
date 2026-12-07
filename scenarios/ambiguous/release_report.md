@@ -5,7 +5,7 @@ Ready: true
 ## Checklist
 - [x] mvn verify succeeds: green
 - [x] tests pass: 11 run, 0 failed, 0 errors
-- [x] line coverage >= 0.7: 0.95
+- [x] line coverage >= 0.7: 0.951
 - [x] no blocking policy finding: []
 - [x] documentation updated: {files=[README.md]}
 - [x] change within policy limits: 4 files, 76 lines

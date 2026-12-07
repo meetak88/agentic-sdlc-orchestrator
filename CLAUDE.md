@@ -2,7 +2,7 @@
 
 ## Goal
 Interview take-home (Java AI role). Build a working prototype of an **agentic SDLC orchestration system** in Java that takes a written requirement through to reviewable, releasable work (requirements -> design -> plan -> code -> tests -> docs -> release readiness), with governance. The product the agents build/change is a **URL shortener** (Java, Spring Boot).
-The full brief is in `docs/assessment.pdf` (kept locally only: gitignored, never commit it). The reference design (Python, by a colleague, used with permission) is in `D:\dev\reference\software-development-agent`. Port the reference design's logic to Java (engine, graph, approvals, audit chain, re-plan, LLM resilience). Reuse policy/policy.json, openapi.yaml and scenario requirement texts as-is. Write all docs in fresh wording.
+The full brief is in `docs/assessment.pdf` (kept locally only: gitignored, never commit it). The reference design (Python, by a colleague, used with permission) is kept outside this repository. Port the reference design's logic to Java (engine, graph, approvals, audit chain, re-plan, LLM resilience). Reuse policy/policy.json, openapi.yaml and scenario requirement texts as-is. Write all docs in fresh wording.
 
 ## Hard constraints
 - Java 21, Spring Boot 4, Spring AI 2.x, LangGraph4j, Resilience4j, H2 + Spring Data JPA, Spring Boot simple cache (ConcurrentMapCacheManager, no extra library), Micrometer/Actuator, JUnit 5.

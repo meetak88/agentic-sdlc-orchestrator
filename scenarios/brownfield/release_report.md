@@ -5,21 +5,22 @@ Ready: true
 ## Checklist
 - [x] mvn verify succeeds: green
 - [x] tests pass: 14 run, 0 failed, 0 errors
-- [x] line coverage >= 0.7: 0.952
+- [x] line coverage >= 0.7: 0.953
 - [x] no blocking policy finding: []
 - [x] documentation updated: {files=[openapi.yaml, README.md]}
-- [x] change within policy limits: 10 files, 150 lines
+- [x] change within policy limits: 11 files, 149 lines
 
-## Changes (10 files, 150 lines)
+## Changes (11 files, 149 lines)
 - README.md: 4
 - openapi.yaml: 8
+- pom.xml: 2
 - src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java: 22
 - src/main/java/org/sdlcagents/urlshortener/Link.java: 12
 - src/main/java/org/sdlcagents/urlshortener/LinkController.java: 11
 - src/main/java/org/sdlcagents/urlshortener/LinkService.java: 50
 - src/main/resources/application.yml: 2
 - src/main/resources/db/migration/V2__add_link_expiry.sql: 3
-- src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java: 32
+- src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java: 29
 - src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java: 6
 
 ## Highlights
