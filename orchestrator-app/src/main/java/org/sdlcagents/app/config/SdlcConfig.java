@@ -1,6 +1,8 @@
 package org.sdlcagents.app.config;
 
 import java.time.Duration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import io.micrometer.observation.ObservationFilter;
 import io.micrometer.observation.ObservationRegistry;
@@ -33,6 +35,11 @@ public class SdlcConfig {
     BuildRunner buildRunner(SdlcProperties properties) {
         return new MavenBuildRunner(MavenBuildRunner.findWrapper(properties.homePath()), properties.buildOffline(),
                 Duration.ofMinutes(10));
+    }
+
+    @Bean
+    ExecutorService workflowExecutor() {
+        return Executors.newFixedThreadPool(2);
     }
 
     @Bean

@@ -43,7 +43,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Governance requirements 4 and 7 against the real H2 / JPA stores, with fake agents. */
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:governance;DB_CLOSE_DELAY=-1", "sdlc.home=.."})
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:governance;DB_CLOSE_DELAY=-1", "sdlc.home=..",
+        "sdlc.runs-dir=target/runs", "sdlc.scenarios-dir=target/scenarios"})
 class H2GovernanceTest {
 
     @Autowired

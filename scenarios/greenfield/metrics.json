@@ -1,0 +1,38 @@
+{
+  "runId" : "greenfield-aba89197",
+  "scenario" : "greenfield",
+  "status" : "COMPLETED",
+  "invocations" : [ {
+    "endToEndSeconds" : 53.985,
+    "stagesExecuted" : 9,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 9,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 0,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 2,
+      "denied" : 0,
+      "pending" : 0
+    },
+    "replans" : 0,
+    "feedbackLoops" : 0,
+    "reusedStages" : 0,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "design" : 0.034,
+      "docs" : 0.08,
+      "implement" : 0.12,
+      "intake" : 0.066,
+      "plan" : 0.051,
+      "release_readiness" : 25.868,
+      "requirements" : 0.249,
+      "security_review" : 0.071,
+      "tests" : 27.383
+    }
+  } ]
+}

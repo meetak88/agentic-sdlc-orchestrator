@@ -1,0 +1,32 @@
+{
+  "runId" : "ambiguous-ee26ba4a",
+  "scenario" : "ambiguous",
+  "status" : "AWAITING_APPROVAL",
+  "invocations" : [ {
+    "endToEndSeconds" : 0.51,
+    "stagesExecuted" : 2,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 3,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 0,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 0,
+      "denied" : 0,
+      "pending" : 1
+    },
+    "replans" : 0,
+    "feedbackLoops" : 0,
+    "reusedStages" : 0,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "clarify" : 0.014,
+      "intake" : 0.067,
+      "requirements" : 0.256
+    }
+  } ]
+}

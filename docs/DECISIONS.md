@@ -156,3 +156,42 @@ Each entry: the decision, the alternatives considered, and why.
 - **Decision:** `TestAgent` and release readiness run the repository's Maven wrapper on the run workspace. Environment variables whose names look like credentials are removed from the child. `mvnw -o` on this repository makes the nested builds of the tests offline too.
 - **Alternatives:** compile in-process; a container sandbox (ruled out: no Docker).
 - **Why:** generated code runs during its tests and must not read the API keys.
+
+## D22 — Operator API: background execution, local only (Phase 3)
+
+- **Decision:** `POST /workflows` and every action return 202 and the run executes on a small pool; clients poll `GET /workflows/{id}`. An approval decision also resumes the run. The server binds to 127.0.0.1, and every POST requires a JSON content type.
+- **Alternatives:** execute inside the request; add Spring Security.
+- **Why:** a build takes minutes, and a run can only be halted if the caller is not blocked on it. Authentication is out of scope for the prototype, so the API is kept off the network and the content-type rule stops simple cross-site POSTs from a browser.
+- **Shared audit writer:** the engine and a concurrent halt use the same `AuditLog` per run; two writers would reuse a sequence number.
+
+## D23 — A halt is persisted and only `resume` lifts it (Phase 3)
+
+- **Decision:** the halt reason is stored with the run and audited as `halt_requested`. An approval given to a halted run is recorded but does not continue it.
+- **Alternatives:** keep the kill switch in memory; let the next approval resume.
+- **Why:** an operator's stop must not be undone as a side effect of someone else's approval.
+
+## D24 — Auto-approvals are marked in the data, not inferred from names (Phase 3)
+
+- **Decision:** `ApprovalRecord.autoApproved` is true only for standing decisions from `policy/approvals.demo.json`. It is written to every `approval` audit event, stored with the decision and shown as "AUTO" in the demo output and summary.
+- **Alternatives:** recognise the `demo-` approver prefix.
+- **Why:** a name is a convention anyone can type into the API.
+
+## D25 — Demo command and saved scenario outputs (Phase 3)
+
+- **Decision:** `demo <scenario> [--auto-approve]` runs in the same application without a web server, prints the outcome and exits non-zero only on failure. After every engine invocation (CLI or REST) the run's `audit.jsonl`, `metrics.json` and `summary.md` are written to `scenarios/<name>/`, replacing the previous run's.
+- **Alternatives:** a separate CLI module; export only on demand; one folder per run.
+- **Why:** one code path for both entry points. The repository keeps the latest evidence of each scenario; full history stays under `runs/`.
+- **Prerequisite:** `mvnw -pl orchestrator-app` resolves the sibling modules from the local repository, so `mvnw.cmd install -DskipTests` is needed once and after changes to core or agents.
+
+## D26 — `url-shortener/` is a verbatim copy of the greenfield workspace (Phase 3)
+
+- **Decision:** the generated files, including the standalone POM with `spring-boot-starter-parent`, were copied unchanged from a completed `demo greenfield --auto-approve` run. The module is part of the reactor, so its tests run in `verify`.
+- **Alternatives:** adapt the POM to inherit from this repository's parent; write generated output straight into the module.
+- **Why:** the repository then holds exactly what passed the gates, and it can be built on its own. Agents never write into the repository itself.
+- **Rate limit:** the filter matches the create path the way Spring routes it, so `;x` or percent-encoded variants cannot skip the limit.
+
+## D27 — The release approver is told about mock fallbacks first (Phase 3)
+
+- **Decision:** if any `llm_fallback` event exists for the run, the `release_approval` request starts with "WARNING: MOCK FALLBACK USED" and names the stages. The engineering summary carries the same warning.
+- **Alternatives:** block the release; mention it only in metrics.
+- **Why:** the human decides, but must not be able to miss that some output is canned.

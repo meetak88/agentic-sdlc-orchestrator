@@ -52,7 +52,8 @@ class RestartTest {
         return AppContext.start(List.of(HaltingBuild.class),
                 "spring.datasource.url=jdbc:h2:file:" + dir.resolve("db").resolve("orchestrator").toString().replace('\\', '/'),
                 "sdlc.home=..",
-                "sdlc.runs-dir=" + dir.resolve("runs"));
+                "sdlc.runs-dir=" + dir.resolve("runs"),
+                "sdlc.scenarios-dir=" + dir.resolve("scenarios"));
     }
 
     @Test

@@ -44,3 +44,8 @@ sdlc:
   home: .
   runs-dir: runs
   build-offline: false
+  scenarios-dir: scenarios
+
+# the REST API has no authentication: it only listens on this machine
+server:
+  address: 127.0.0.1

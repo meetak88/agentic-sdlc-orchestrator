@@ -48,7 +48,7 @@ public final class PreApprovals {
                 throw new IllegalArgumentException("standing approval for " + e.getKey() + " needs a named approver");
             }
             String note = entry.containsKey("note") ? String.valueOf(entry.get("note")) : "";
-            out.put(e.getKey(), new ApprovalRecord(e.getKey(), decision, approver, note, "", ""));
+            out.put(e.getKey(), new ApprovalRecord(e.getKey(), decision, approver, note, "", "", true));
         }
         return out;
     }

@@ -24,6 +24,7 @@ public class ApprovalEntity {
     private String evidenceHash;
     @Column(name = "decided_at")
     private String timestamp;
+    private boolean autoApproved;
 
     protected ApprovalEntity() {
     }
@@ -36,6 +37,7 @@ public class ApprovalEntity {
         this.note = r.note();
         this.evidenceHash = r.evidenceHash();
         this.timestamp = r.timestamp();
+        this.autoApproved = r.autoApproved();
     }
 
     static String key(String runId, String checkpoint) {
@@ -43,6 +45,7 @@ public class ApprovalEntity {
     }
 
     public ApprovalRecord toRecord() {
-        return new ApprovalRecord(checkpoint, ApprovalDecision.valueOf(decision), approver, note, evidenceHash, timestamp);
+        return new ApprovalRecord(checkpoint, ApprovalDecision.valueOf(decision), approver, note, evidenceHash, timestamp,
+                autoApproved);
     }
 }

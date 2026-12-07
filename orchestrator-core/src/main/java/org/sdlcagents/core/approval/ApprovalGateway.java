@@ -41,9 +41,9 @@ public final class ApprovalGateway {
         }
         if (preapprovals.containsKey(checkpoint)) {
             ApprovalRecord pre = preapprovals.get(checkpoint);
-            return record(checkpoint, pre.decision(), pre.approver(), pre.note(), evidenceHash);
+            return record(checkpoint, pre.decision(), pre.approver(), pre.note(), evidenceHash, true);
         }
-        return new ApprovalRecord(checkpoint, ApprovalDecision.PENDING, null, summary, evidenceHash, now());
+        return new ApprovalRecord(checkpoint, ApprovalDecision.PENDING, null, summary, evidenceHash, now(), false);
     }
 
     public synchronized void markPending(String checkpoint, String stage, String evidenceHash, String summary) {
@@ -67,7 +67,7 @@ public final class ApprovalGateway {
         if (!pending.containsKey(checkpoint)) {
             throw new IllegalStateException("no pending approval '" + checkpoint + "' (pending: " + pending.keySet() + ")");
         }
-        ApprovalRecord entry = record(checkpoint, decision, approver, note, pending.get(checkpoint).evidenceHash());
+        ApprovalRecord entry = record(checkpoint, decision, approver, note, pending.get(checkpoint).evidenceHash(), false);
         store.removePending(runId, checkpoint);
         return entry;
     }
@@ -77,9 +77,9 @@ public final class ApprovalGateway {
     }
 
     private ApprovalRecord record(String checkpoint, ApprovalDecision decision, String approver, String note,
-                                  String evidenceHash) {
+                                  String evidenceHash, boolean autoApproved) {
         ApprovalRecord entry = new ApprovalRecord(checkpoint, decision, approver, note == null ? "" : note,
-                evidenceHash, now());
+                evidenceHash, now(), autoApproved);
         store.saveDecision(runId, entry);
         return entry;
     }

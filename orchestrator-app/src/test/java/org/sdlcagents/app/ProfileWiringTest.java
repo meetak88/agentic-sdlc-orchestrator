@@ -24,7 +24,7 @@ class ProfileWiringTest {
     @Test
     void defaultProfileHasNoProviderAndNoExporter() {
         try (ConfigurableApplicationContext app = AppContext.start(List.of(),
-                "spring.datasource.url=jdbc:h2:mem:mockprofile", "sdlc.home=..", "sdlc.runs-dir=" + dir)) {
+                "spring.datasource.url=jdbc:h2:mem:mockprofile", "sdlc.home=..", "sdlc.runs-dir=" + dir, "sdlc.scenarios-dir=" + dir)) {
             assertEquals(0, app.getBeanNamesForType(AnthropicChatModel.class).length);
             assertEquals(0, app.getBeanNamesForType(OtlpHttpSpanExporter.class).length);
             assertEquals(1, app.getBeanNamesForType(ChatClient.class).length);
@@ -35,7 +35,7 @@ class ProfileWiringTest {
     void realProfileWiresAnthropicAndLangfuse() {
         try (ConfigurableApplicationContext app = AppContext.start(List.of(),
                 "spring.profiles.active=real", "spring.datasource.url=jdbc:h2:mem:realprofile", "sdlc.home=..",
-                "sdlc.runs-dir=" + dir, "ANTHROPIC_API_KEY=dummy-for-wiring-test",
+                "sdlc.runs-dir=" + dir, "sdlc.scenarios-dir=" + dir, "ANTHROPIC_API_KEY=dummy-for-wiring-test",
                 "LANGFUSE_PUBLIC_KEY=dummy-public", "LANGFUSE_SECRET_KEY=dummy-secret",
                 "LANGFUSE_HOST=http://127.0.0.1:9")) {
             assertEquals(1, app.getBeanNamesForType(AnthropicChatModel.class).length);
@@ -49,7 +49,7 @@ class ProfileWiringTest {
         try (FakeAnthropic provider = new FakeAnthropic();
              ConfigurableApplicationContext app = AppContext.start(List.of(),
                      "spring.profiles.active=real", "spring.datasource.url=jdbc:h2:mem:realrequest", "sdlc.home=..",
-                     "sdlc.runs-dir=" + dir, "ANTHROPIC_API_KEY=dummy-for-wiring-test",
+                     "sdlc.runs-dir=" + dir, "sdlc.scenarios-dir=" + dir, "ANTHROPIC_API_KEY=dummy-for-wiring-test",
                      "SDLC_MODEL=claude-opus-5-5", "spring.ai.anthropic.base-url=" + provider.url(),
                      "management.tracing.export.enabled=false")) {
 

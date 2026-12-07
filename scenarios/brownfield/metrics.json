@@ -1,0 +1,39 @@
+{
+  "runId" : "brownfield-adb9ed63",
+  "scenario" : "brownfield",
+  "status" : "COMPLETED",
+  "invocations" : [ {
+    "endToEndSeconds" : 55.937,
+    "stagesExecuted" : 10,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 10,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 0,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 2,
+      "denied" : 0,
+      "pending" : 0
+    },
+    "replans" : 0,
+    "feedbackLoops" : 0,
+    "reusedStages" : 0,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "codebase_analysis" : 0.244,
+      "design" : 0.033,
+      "docs" : 0.08,
+      "implement" : 0.136,
+      "intake" : 0.08,
+      "plan" : 0.045,
+      "release_readiness" : 26.978,
+      "requirements" : 0.273,
+      "security_review" : 0.085,
+      "tests" : 28.102
+    }
+  } ]
+}

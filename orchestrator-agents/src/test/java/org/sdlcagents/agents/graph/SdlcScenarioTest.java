@@ -12,9 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.retry.Retry;
+import io.github.resilience4j.retry.RetryConfig;
 import io.micrometer.observation.Observation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.sdlcagents.agents.llm.ResilientChatModel;
 import org.sdlcagents.agents.mock.MockChatModel;
 import org.sdlcagents.agents.mock.MockTemplates;
 import org.sdlcagents.agents.observe.ObservedAgent;
@@ -56,7 +60,7 @@ class SdlcScenarioTest {
         Map<String, StageStatus> stages = run.engine.statuses();
         assertEquals(StageStatus.SKIPPED, stages.get("clarify"));
         assertEquals(StageStatus.SKIPPED, stages.get("codebase_analysis"));
-        assertTrue((Integer) run.ctx.output("tests").get("tests") >= 7);
+        assertTrue((Integer) run.ctx.output("tests").get("tests") >= 10);
         assertTrue(Files.readString(dir.resolve("run").resolve("artifacts").resolve("release_report.md")).contains("Ready: true"));
         assertTrue(run.ctx.services().writer().changeLog().changedLines().containsKey(SERVICE));
         assertTrue(run.auditTypes().contains("change_grant"));
@@ -92,7 +96,7 @@ class SdlcScenarioTest {
         assertTrue(((List<?>) analysis.get("entities")).containsAll(List.of("Link", "ClickEvent")));
         assertTrue(((List<?>) analysis.get("impactedFiles")).contains(SERVICE));
         assertTrue(String.valueOf(analysis.get("routes")).contains("/api/v1/links"));
-        assertTrue((Integer) run.ctx.output("tests").get("tests") >= 11);
+        assertTrue((Integer) run.ctx.output("tests").get("tests") >= 14);
         assertTrue(Files.readString(run.workspace().resolve(SERVICE)).contains("LinkExpiredException"));
         assertTrue(Files.readString(dir.resolve("run").resolve("artifacts").resolve("changes.diff")).contains("expiresAt"));
     }
@@ -157,5 +161,33 @@ class SdlcScenarioTest {
         assertEquals(RunStatus.FAILED, status);
         assertTrue(run.auditTypes().contains("policy_block"), run.auditTypes().toString());
         assertEquals(original, Files.readString(run.workspace().resolve(SERVICE)));
+    }
+
+    @Test
+    void releaseApprovalSaysWhenStagesWereAnsweredByTheMockFallback() throws IOException {
+        SdlcRun run = new SdlcRun(dir);
+        MockTemplates.seedBrownfield(run.workspace());
+        run.standing = Map.of("design_approval", run.standing.get("design_approval"));
+        ChatModel mock = new MockChatModel();
+        ChatModel providerDownForDesign = new ChatModel() {
+            @Override
+            public ChatResponse call(Prompt prompt) {
+                if (prompt.getContents().contains("[agent:design]") || prompt.getContents().contains("[agent:release]")) {
+                    throw new IllegalStateException("provider down");
+                }
+                return mock.call(prompt);
+            }
+        };
+        ChatModel real = new ResilientChatModel(providerDownForDesign, mock,
+                Retry.of("t", RetryConfig.custom().maxAttempts(2).waitDuration(Duration.ofMillis(1)).build()),
+                CircuitBreaker.ofDefaults("t"));
+
+        RunStatus status = run.run("brownfield", requirement("brownfield"), real,
+                (project, goal) -> new BuildResult(true, 7, 0, 0, 0, List.of(), 0.9, ""));
+
+        assertEquals(RunStatus.AWAITING_APPROVAL, status, run.engine.stopReason());
+        String summary = run.approvalStore.pending(SdlcRun.RUN_ID).get("release_approval").summary();
+        assertTrue(summary.startsWith("WARNING: MOCK FALLBACK USED"), summary);
+        assertTrue(summary.contains("used by: design, release_readiness."), summary);
     }
 }

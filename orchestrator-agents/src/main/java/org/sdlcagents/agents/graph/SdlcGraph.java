@@ -27,6 +27,7 @@ import org.sdlcagents.agents.support.Outputs;
 import org.sdlcagents.agents.testing.BuildRunner;
 import org.sdlcagents.agents.testing.TestAgent;
 import org.sdlcagents.core.approval.ApprovalRequest;
+import org.sdlcagents.core.audit.AuditEvent;
 import org.sdlcagents.core.context.WorkflowContext;
 import org.sdlcagents.core.graph.GateResult;
 import org.sdlcagents.core.graph.StageAgent;
@@ -123,7 +124,7 @@ public final class SdlcGraph {
                 .rollbackOnFailure(true)
                 .exitGate("release checklist is green", ctx -> ReleaseReadinessAgent.checklistGreen(ctx))
                 .approval((ctx, out) -> Optional.of(new ApprovalRequest("release_approval",
-                        "UAT: release candidate is ready.\nChecklist: " + out.get("checklist")
+                        mockFallbackWarning(ctx) + "UAT: release candidate is ready.\nChecklist: " + out.get("checklist")
                                 + "\nChanged files: " + out.get("changedFiles"))))
                 .build());
         graph.validate();
@@ -168,6 +169,24 @@ public final class SdlcGraph {
         }
         return missing.isEmpty() ? GateResult.pass("every FR has " + what)
                 : GateResult.fail("FRs without " + what + ": " + missing);
+    }
+
+    /**
+     * Under the real profile a stage may have been answered by the mock after the provider failed. The
+     * release approver must see that before anything else.
+     */
+    static String mockFallbackWarning(WorkflowContext ctx) {
+        Set<String> stages = new LinkedHashSet<>();
+        for (AuditEvent event : ctx.services().audit().events()) {
+            if ("llm_fallback".equals(event.type())) {
+                stages.add(event.stage());
+            }
+        }
+        if (stages.isEmpty()) {
+            return "";
+        }
+        return "WARNING: MOCK FALLBACK USED. The real model failed and canned mock output was used by: "
+                + String.join(", ", stages) + ". Do not treat that output as the work of the real model.\n\n";
     }
 
     private static GateResult plannedFilesWritten(WorkflowContext ctx) {

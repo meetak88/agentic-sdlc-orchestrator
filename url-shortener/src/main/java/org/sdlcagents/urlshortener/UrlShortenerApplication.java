@@ -1,3 +1,4 @@
+// MOCK TEMPLATE: written by the mock model of the agentic SDLC demo, not by an LLM.
 package org.sdlcagents.urlshortener;
 
 import org.springframework.boot.SpringApplication;

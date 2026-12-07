@@ -266,6 +266,7 @@ final class StageExecutor {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("checkpoint", request.checkpoint());
         data.put("decision", decision.decision().name());
+        data.put("auto_approved", decision.autoApproved());
         data.put("note", decision.note() == null ? "" : decision.note());
         data.put("evidence_hash", evidence);
         data.put("grant_paths", request.grantPaths());

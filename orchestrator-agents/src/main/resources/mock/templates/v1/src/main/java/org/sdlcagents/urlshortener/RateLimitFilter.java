@@ -11,12 +11,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.server.PathContainer;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.pattern.PathPattern;
+import org.springframework.web.util.pattern.PathPatternParser;
 
 /** Fixed one-minute window per client address for link creation. Per instance, held in memory only. */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
+
+    /** Matched the way routing matches, so encoded or ";x" variants of the path are limited too. */
+    private static final PathPattern CREATE = PathPatternParser.defaultInstance.parse("/api/v1/links");
 
     private final int perMinute;
     private final Map<String, Integer> counts = new HashMap<>();
@@ -29,7 +35,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        boolean creating = "POST".equals(request.getMethod()) && request.getRequestURI().equals("/api/v1/links");
+        boolean creating = "POST".equals(request.getMethod())
+                && CREATE.matches(PathContainer.parsePath(
+                        request.getRequestURI().substring(request.getContextPath().length())));
         if (creating && !allow(request.getRemoteAddr(), System.currentTimeMillis())) {
             response.setStatus(429);
             response.setHeader("Retry-After", "60");

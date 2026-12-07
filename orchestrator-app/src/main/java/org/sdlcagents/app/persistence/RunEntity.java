@@ -19,6 +19,8 @@ public class RunEntity {
     @Column(length = 1000)
     private String runDir;
     private boolean autoApprove;
+    @Column(length = 1000)
+    private String haltReason;
 
     protected RunEntity() {
     }
@@ -49,5 +51,14 @@ public class RunEntity {
 
     public boolean autoApprove() {
         return autoApprove;
+    }
+
+    /** Non-null while an operator halt is in force; kept so it survives a restart. */
+    public String haltReason() {
+        return haltReason;
+    }
+
+    public void halt(String reason) {
+        this.haltReason = reason;
     }
 }

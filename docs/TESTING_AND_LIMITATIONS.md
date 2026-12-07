@@ -2,7 +2,7 @@
 
 ## Governance features and the tests that prove them
 
-Every requirement has an end-to-end test named after it (`requirement1_…` to `requirement9_…`) using fake agents: 4 and 7 in `orchestrator-app` against H2 (`H2GovernanceTest`), the others in `engine.GovernanceRequirementsTest`. The classes below cover the details. The REST endpoints are not built yet.
+Every requirement has an end-to-end test named after it (`requirement1_…` to `requirement9_…`) using fake agents: 4 and 7 in `orchestrator-app` against H2 (`H2GovernanceTest`), the others in `engine.GovernanceRequirementsTest`. The classes below cover the details. `WorkflowApiTest` covers the REST endpoints.
 
 | # | Requirement | Test (orchestrator-core) |
 |---|---|---|
@@ -22,16 +22,20 @@ Every requirement has an end-to-end test named after it (`requirement1_…` to `
 - **Wave-granular parallelism.** The supervisor starts every ready stage together and waits for all of them before scheduling again (see DECISIONS D6), so a slow branch delays the dependants of a fast sibling.
 - **In-flight stages are not interrupted.** The kill switch and failure safe-stop prevent new work; stages already running finish first (by design, so the workspace is never left half-written).
 - **Policy rules are line-based regular expressions.** The `JSEC-*` rules (DECISIONS D9) see one line at a time, so they miss constructs split across lines: a `verify()` method body that returns `true`, SQL concatenated in a later statement or through `StringBuilder.append` / `String.format`, and text blocks. They can also flag harmless code, e.g. a constant `TOKEN_HEADER = "Authorization"` (JSEC-004) or a log message containing "where" joined with `+` (JSEC-005). A production setup would add Semgrep / SpotBugs with find-sec-bugs. The reference Python rules (`include: *.py`) stay in the file for comparison and do not fire on Java code.
-- **No CLI or REST yet.** Runs are started through `WorkflowService` (and the tests). `--auto-approve` exists as a flag of that service. `mvnw -pl orchestrator-app spring-boot:run` starts the application but no scenario; saved scenario outputs under `scenarios/` are not produced yet, and `.github/workflows/ci.yml` is not written.
-- **Cross-run metrics history** (the reference's `update_history` / `aggregate`) is not ported yet. Per-invocation summaries and Micrometer meters exist. The roll-up comes with the app module.
+- **Cross-run metrics history** (the reference's `update_history` / `aggregate`) is not ported yet. Per-invocation summaries and Micrometer meters exist. The roll-up is not built.
 - **Interactive terminal approvals** from the reference were dropped in favour of the REST decision endpoint.
 - **The real model has never been called.** The `real` profile is tested for wiring and request shape against a stand-in on the loopback interface. Langfuse export has not been checked against a Langfuse server. Prompts are untuned, and a whole greenfield code base may not fit in the 16 000 output tokens of one call.
 - **Mock results say nothing about model quality.** Plans, code and notes of the mock are fixed fixtures. The brownfield edits replace whole files and only apply to the exact seeded v1.
-- **A fallback to the mock can end a `real` run with canned content.** It is audited and counted (`llm_fallback`), but the release approval summary does not mention it. An approver must check the audit log.
-- **Brownfield always works on the seeded v1** in the run workspace, in both profiles. The `url-shortener/` module is still a skeleton: generated code stays under `runs/<id>/workspace`. Its POM lists the product's dependencies so that they are downloaded before the nested builds.
+- **Brownfield always works on the seeded v1** in the run workspace, in both profiles. It does not read `url-shortener/`, which is a copy of a greenfield run made by hand; nothing checks that the two stay the same.
 - **The ambiguous mock ends at `clarify`.** There is no canned design for it, so approving or answering lets the run continue only to a failed design stage.
 - **Generated code is built and tested on the host.** Credentials are removed from the child environment, but the code has the user's file and network access. A POM change needs approval, yet plugins inside an approved POM are not checked. Use a sandbox before trusting a real model with this.
 - **The first build needs the network** to download Maven and the dependencies. After that, `mvnw -o verify` runs offline.
-- **The kill switch is held in memory.** A halt request does not survive a restart (nothing runs after a restart until someone resumes).
 - **A crash between journal and file write** leaves a journal entry for a write that did not happen. Undoing it is harmless, but its lines are counted.
 - **Database schema is managed by Hibernate** (`ddl-auto: update`) for the orchestrator itself; there are no migrations for its tables.
+- **The REST API has no authentication.** It listens on 127.0.0.1 only, and the approver name is whatever the caller sends. Do not expose it.
+- **One process per database.** The H2 file is locked, so the demo command cannot run while the API server is running.
+- **A run whose process died shows `RUNNING`** until someone calls `resume`. Nothing recovers it automatically. Resume reuses completed stages.
+- **The demo needs `mvnw.cmd install -DskipTests` once** (and again after changing core or agents), because `-pl orchestrator-app` takes the siblings from the local repository.
+- **Every run overwrites `scenarios/<name>/`**, including runs started through REST, so running the app changes tracked files.
+- **`.github/workflows/ci.yml` has never run.** It was written on Windows without access to a runner; the Linux path of the nested build (`sh mvnw`) is untested.
+- **Metrics are per invocation.** A resumed run reports a list of summaries; success rate and MTTR are not aggregated across them.

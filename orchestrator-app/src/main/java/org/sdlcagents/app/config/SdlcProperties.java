@@ -12,10 +12,12 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param home          repository root, holding the Maven wrapper and {@code policy/}
  * @param runsDir       where run workspaces and artifacts go
  * @param buildOffline  run the builds of generated code with {@code mvn -o}
+ * @param scenariosDir  where each run saves its audit log, metrics and summary, one folder per scenario
  */
 @ConfigurationProperties(prefix = "sdlc")
 public record SdlcProperties(@DefaultValue(".") String home, @DefaultValue("runs") String runsDir,
-                             @DefaultValue("false") boolean buildOffline) {
+                             @DefaultValue("false") boolean buildOffline,
+                             @DefaultValue("scenarios") String scenariosDir) {
 
     public Path homePath() {
         return Path.of(home);
@@ -23,6 +25,10 @@ public record SdlcProperties(@DefaultValue(".") String home, @DefaultValue("runs
 
     public Path runsPath() {
         return Path.of(runsDir);
+    }
+
+    public Path scenariosPath() {
+        return Path.of(scenariosDir);
     }
 
     public Path policyFile() {

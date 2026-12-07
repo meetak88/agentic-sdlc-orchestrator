@@ -13,6 +13,7 @@ import io.micrometer.observation.ObservationRegistry;
 import org.sdlcagents.agents.observe.SpanTagFilter;
 import org.sdlcagents.agents.testing.BuildRunner;
 import org.sdlcagents.core.approval.ApprovalGateway;
+import org.sdlcagents.core.approval.ApprovalRecord;
 import org.sdlcagents.core.approval.InMemoryApprovalStore;
 import org.sdlcagents.core.approval.PreApprovals;
 import org.sdlcagents.core.audit.AuditEvent;
@@ -41,6 +42,8 @@ final class SdlcRun {
     final PolicyEngine policy = PolicyEngine.load(Path.of("..", "policy", "policy.json"));
     final InMemoryAuditStore auditStore = new InMemoryAuditStore();
     final List<Observation.Context> spans = new CopyOnWriteArrayList<>();
+    final InMemoryApprovalStore approvalStore = new InMemoryApprovalStore();
+    Map<String, ApprovalRecord> standing = PreApprovals.load(Path.of("..", "policy", "approvals.demo.json"));
     WorkflowContext ctx;
     WorkflowEngine engine;
 
@@ -63,8 +66,7 @@ final class SdlcRun {
                     }
                 });
         AuditLog audit = new AuditLog(RUN_ID, auditStore);
-        ApprovalGateway approvals = new ApprovalGateway(RUN_ID, new InMemoryApprovalStore(),
-                PreApprovals.load(Path.of("..", "policy", "approvals.demo.json")));
+        ApprovalGateway approvals = new ApprovalGateway(RUN_ID, approvalStore, standing);
         GuardedWriter writer = new GuardedWriter(new Workspace(workspace()), policy, audit,
                 dir.resolve("run").resolve("snapshots").resolve("baseline"));
         ctx = new WorkflowContext(RUN_ID, scenario, requirement, dir.resolve("run"), new WorkflowServices(
