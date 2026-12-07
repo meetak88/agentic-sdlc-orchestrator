@@ -1,9 +1,9 @@
 {
-  "runId" : "brownfield-71cdd147",
+  "runId" : "brownfield-1569756e",
   "scenario" : "brownfield",
   "status" : "FAILED",
   "invocations" : [ {
-    "endToEndSeconds" : 0.672,
+    "endToEndSeconds" : 0.65,
     "stagesExecuted" : 6,
     "stageSuccessRate" : 0.833,
     "attempts" : 6,
@@ -24,12 +24,12 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ "implement" ],
     "stageLatencySeconds" : {
-      "codebase_analysis" : 0.224,
-      "design" : 0.039,
-      "implement" : 0.079,
-      "intake" : 0.069,
+      "codebase_analysis" : 0.207,
+      "design" : 0.034,
+      "implement" : 0.08,
+      "intake" : 0.067,
       "plan" : 0.05,
-      "requirements" : 0.25
+      "requirements" : 0.232
     }
   } ]
 }

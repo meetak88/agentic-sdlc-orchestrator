@@ -1,6 +1,6 @@
 # Engineering summary: greenfield
 
-- Run: `greenfield-0d188d26`
+- Run: `greenfield-116a85ee`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -18,17 +18,17 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.066 |
-| requirements | intake | SUCCEEDED | 1 | 0.253 |
+| intake |  | SUCCEEDED | 1 | 0.069 |
+| requirements | intake | SUCCEEDED | 1 | 0.262 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
 | codebase_analysis | intake | SKIPPED | 0 | 0.0 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.034 |
-| plan | design | SUCCEEDED | 1 | 0.048 |
-| implement | plan, design | SUCCEEDED | 1 | 0.122 |
-| security_review | implement | SUCCEEDED | 1 | 0.07 |
-| tests | implement | SUCCEEDED | 1 | 27.574 |
-| docs | implement | SUCCEEDED | 1 | 0.085 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.229 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.041 |
+| plan | design | SUCCEEDED | 1 | 0.05 |
+| implement | plan, design | SUCCEEDED | 1 | 0.138 |
+| security_review | implement | SUCCEEDED | 1 | 0.095 |
+| tests | implement | SUCCEEDED | 1 | 27.447 |
+| docs | implement | SUCCEEDED | 1 | 0.077 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.465 |
 
 ## Approvals
 
@@ -98,4 +98,4 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 54.538 | 1.0 | 0 | 0 | 0 | - | 0 |
+| 1 | 54.691 | 1.0 | 0 | 0 | 0 | - | 0 |

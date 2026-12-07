@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-4ca8a8a6`
+- Run: `brownfield-9a2b6518`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -20,17 +20,17 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.068 |
-| requirements | intake | SUCCEEDED | 1 | 0.256 |
+| intake |  | SUCCEEDED | 1 | 0.065 |
+| requirements | intake | SUCCEEDED | 1 | 0.253 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.229 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.033 |
-| plan | design | SUCCEEDED | 1 | 0.052 |
-| implement | plan, design | SUCCEEDED | 1 | 0.122 |
-| security_review | implement | SUCCEEDED | 1 | 0.063 |
-| tests | implement | SUCCEEDED | 2 | 28.262 |
-| docs | implement | SUCCEEDED | 1 | 0.069 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 27.063 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.227 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.034 |
+| plan | design | SUCCEEDED | 1 | 0.054 |
+| implement | plan, design | SUCCEEDED | 1 | 0.141 |
+| security_review | implement | SUCCEEDED | 1 | 0.068 |
+| tests | implement | SUCCEEDED | 2 | 27.109 |
+| docs | implement | SUCCEEDED | 1 | 0.072 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.392 |
 
 ## Approvals
 
@@ -69,16 +69,16 @@ Existing clients and existing data must keep working (backward compatible, no do
 - `src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java`: 22 lines
 - `src/main/java/org/sdlcagents/urlshortener/Link.java`: 12 lines
 - `src/main/java/org/sdlcagents/urlshortener/LinkController.java`: 11 lines
-- `src/main/java/org/sdlcagents/urlshortener/LinkService.java`: 50 lines
+- `src/main/java/org/sdlcagents/urlshortener/LinkService.java`: 55 lines
 - `src/main/resources/application.yml`: 2 lines
 - `src/main/resources/db/migration/V2__add_link_expiry.sql`: 3 lines
-- `src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java`: 29 lines
+- `src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java`: 67 lines
 - `src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java`: 6 lines
 
 ## Test and release evidence
 
 - Tests: 14 run, 0 failures, 0 errors
-- Line coverage: 0.953
+- Line coverage: 0.958
 - [x] mvn verify succeeds
 - [x] tests pass
 - [x] line coverage >= 0.7
@@ -90,4 +90,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 56.057 | 1.0 | 1 | 0 | 0 | 28.248 | 0 |
+| 1 | 54.239 | 1.0 | 1 | 0 | 0 | 27.092 | 0 |

@@ -1,9 +1,9 @@
 {
-  "runId" : "ambiguous-2b512d97",
+  "runId" : "ambiguous-1b989860",
   "scenario" : "ambiguous",
   "status" : "COMPLETED",
   "invocations" : [ {
-    "endToEndSeconds" : 0.508,
+    "endToEndSeconds" : 0.507,
     "stagesExecuted" : 3,
     "stageSuccessRate" : 1.0,
     "attempts" : 4,
@@ -24,13 +24,13 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "clarify" : 0.019,
-      "codebase_analysis" : 0.226,
-      "intake" : 0.067,
-      "requirements" : 0.255
+      "clarify" : 0.013,
+      "codebase_analysis" : 0.231,
+      "intake" : 0.071,
+      "requirements" : 0.259
     }
   }, {
-    "endToEndSeconds" : 54.1,
+    "endToEndSeconds" : 54.406,
     "stagesExecuted" : 8,
     "stageSuccessRate" : 1.0,
     "attempts" : 7,
@@ -52,16 +52,16 @@
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
       "clarify" : 0.009,
-      "design" : 0.032,
-      "docs" : 0.054,
-      "implement" : 0.067,
-      "plan" : 0.038,
-      "release_readiness" : 26.669,
-      "security_review" : 0.058,
-      "tests" : 27.196
+      "design" : 0.031,
+      "docs" : 0.061,
+      "implement" : 0.1,
+      "plan" : 0.035,
+      "release_readiness" : 26.924,
+      "security_review" : 0.063,
+      "tests" : 27.219
     }
   }, {
-    "endToEndSeconds" : 53.835,
+    "endToEndSeconds" : 54.226,
     "stagesExecuted" : 8,
     "stageSuccessRate" : 1.0,
     "attempts" : 8,
@@ -82,14 +82,14 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "design" : 0.028,
-      "docs" : 0.073,
-      "implement" : 0.171,
+      "design" : 0.025,
+      "docs" : 0.061,
+      "implement" : 0.147,
       "plan" : 0.025,
-      "release_readiness" : 26.362,
-      "requirements" : 0.036,
-      "security_review" : 0.084,
-      "tests" : 27.113
+      "release_readiness" : 26.192,
+      "requirements" : 0.031,
+      "security_review" : 0.07,
+      "tests" : 27.719
     }
   } ]
 }

@@ -45,7 +45,7 @@ aliases, redirect, click analytics, delete, health; no raw IP addresses; p95 red
 `codebase_analysis` are skipped.
 
 **Validation:** all gates in [ARCHITECTURE.md](ARCHITECTURE.md#gates); `mvn test` and `mvn verify` on the
-generated project (10 tests, line coverage 0.95); 20 files, 998 lines, within policy limits.
+generated project (10 tests, line coverage 0.96); 20 files, 998 lines, within policy limits.
 
 **Audit log:** two `stage_skipped`; `approval` followed by `change_grant`; `snapshot` before the first
 write; two `edits_applied` (code, then docs); `fork` and `join`; a second `approval`.
@@ -76,7 +76,7 @@ included.
 `design`.
 
 **Validation:** 14 tests, including expiry after a cache hit and the 409 regression test; line coverage
-0.95; 11 files, 149 lines. The result is what `url-shortener/` now contains.
+0.96; 11 files, 192 lines. The result is what `url-shortener/` now contains.
 
 **Audit log:** `workspace_seeded` with the source folder and a hash of the copied code; first `fork` is
 requirements with codebase_analysis; the `decision` of the analysis; `change_grant` names the three files.

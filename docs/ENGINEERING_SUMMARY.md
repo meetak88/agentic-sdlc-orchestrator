@@ -34,7 +34,7 @@ so that anyone can run everything without a key.
 
 - 152 automated tests, offline and without a key, including one per governance requirement.
 - Greenfield, brownfield and ambiguous (with re-plan) completed end to end with real Maven builds
-  (10, 14 and 11 product tests; line coverage 0.95).
+  (10, 14 and 11 product tests; line coverage at least 0.95).
 - Four fault drills behaved as intended: fallback after an outage, rollback after three failed attempts, a
   secret blocked before reaching disk, and recovery from a one-off test crash.
 

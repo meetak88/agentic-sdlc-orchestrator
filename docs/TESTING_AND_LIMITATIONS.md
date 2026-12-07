@@ -95,9 +95,6 @@ latency.
 
 ### Reliability and operations
 
-- **One product test still depends on timing.** `expiredLinkIsGoneEvenAfterACacheHitAndIsNotCounted` gives
-  a link one second to live and sleeps past it; a machine that stalls for a second before the first
-  request would fail it. The rate limiter reads an injected `Clock`, so its tests do not.
 - **Output of a failed inner build is not kept** by the agent tests, which makes a one-off failure there
   hard to diagnose.
 - **A run whose process died shows `RUNNING`** until someone calls `resume`.

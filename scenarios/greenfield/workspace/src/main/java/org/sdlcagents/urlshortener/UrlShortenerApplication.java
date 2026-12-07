@@ -14,7 +14,7 @@ public class UrlShortenerApplication {
         SpringApplication.run(UrlShortenerApplication.class, args);
     }
 
-    /** The time source of the rate limiter, replaceable in tests. */
+    /** The application's time source, replaceable in tests. */
     @Bean
     Clock clock() {
         return Clock.systemUTC();

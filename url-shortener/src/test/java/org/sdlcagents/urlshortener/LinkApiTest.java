@@ -12,7 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.net.URI;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
@@ -31,16 +33,43 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @AutoConfigureMockMvc
 class LinkApiTest {
 
-    /** A stopped clock: the rate limiter's one-minute window cannot change while a test runs. */
+    /** Time stands still until a test moves it, so neither expiry nor the rate limit depends on speed. */
     @TestConfiguration
     static class FrozenTime {
 
         @Bean
         @Primary
-        Clock testClock() {
-            return Clock.fixed(Instant.parse("2030-01-01T00:00:59.999Z"), ZoneOffset.UTC);
+        TestClock testClock() {
+            return new TestClock();
         }
     }
+
+    static final class TestClock extends Clock {
+
+        private volatile Instant now = Instant.parse("2030-01-01T00:00:59.999Z");
+
+        void advance(Duration by) {
+            now = now.plus(by);
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return Clock.fixed(now, zone);
+        }
+    }
+
+    @Autowired
+    private TestClock clock;
 
     @Autowired
     private MockMvc mvc;
@@ -70,11 +99,14 @@ class LinkApiTest {
 
     @Test
     void expiredLinkIsGoneEvenAfterACacheHitAndIsNotCounted() throws Exception {
-        links.save(new Link("short-lived", "https://example.com", Instant.now(), Instant.now().plusSeconds(1)));
+        create("{\"url\":\"https://example.com\",\"alias\":\"short-lived\",\"ttl_seconds\":60}")
+                .andExpect(status().isCreated());
         mvc.perform(get("/short-lived")).andExpect(status().isFound());
-        Thread.sleep(1200);
+        clock.advance(Duration.ofSeconds(60).minusMillis(1));
+        mvc.perform(get("/short-lived")).andExpect(status().isFound());
+        clock.advance(Duration.ofMillis(1));
         mvc.perform(get("/short-lived")).andExpect(status().isGone());
-        mvc.perform(get("/api/v1/links/short-lived/stats")).andExpect(jsonPath("$.total_clicks").value(1));
+        mvc.perform(get("/api/v1/links/short-lived/stats")).andExpect(jsonPath("$.total_clicks").value(2));
     }
 
     private ResultActions create(String body) throws Exception {

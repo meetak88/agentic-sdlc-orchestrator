@@ -1,6 +1,6 @@
 # Engineering summary: ambiguous
 
-- Run: `ambiguous-2b512d97`
+- Run: `ambiguous-1b989860`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -14,23 +14,23 @@ Make links more secure
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.067 |
-| requirements | intake | SUCCEEDED | 1 | 0.036 |
+| intake |  | SUCCEEDED | 1 | 0.071 |
+| requirements | intake | SUCCEEDED | 1 | 0.031 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.226 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.028 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.231 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.025 |
 | plan | design | SUCCEEDED | 1 | 0.025 |
-| implement | plan, design | SUCCEEDED | 1 | 0.171 |
-| security_review | implement | SUCCEEDED | 1 | 0.084 |
-| tests | implement | SUCCEEDED | 1 | 27.113 |
-| docs | implement | SUCCEEDED | 1 | 0.073 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.362 |
+| implement | plan, design | SUCCEEDED | 1 | 0.147 |
+| security_review | implement | SUCCEEDED | 1 | 0.07 |
+| tests | implement | SUCCEEDED | 1 | 27.719 |
+| docs | implement | SUCCEEDED | 1 | 0.061 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.192 |
 
 ## Resumes and re-planning
 
 | Invocation | Reused | Run | Skipped |
 |---|---|---|---|
-| 2 | intake, requirements, codebase_analysis | clarify, design, plan, implement, tests, security_review, docs, release_readiness |  |
+| 2 | intake, requirements, codebase_analysis | clarify, design, plan, implement, docs, security_review, tests, release_readiness |  |
 | 3 | intake, codebase_analysis | requirements, design, plan, implement, tests, security_review, docs, release_readiness | clarify |
 
 ## Approvals
@@ -94,6 +94,6 @@ Make links more secure
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 0.508 | 1.0 | 0 | 0 | 0 | - | 0 |
-| 2 | 54.1 | 1.0 | 0 | 0 | 0 | - | 3 |
-| 3 | 53.835 | 1.0 | 0 | 0 | 0 | - | 2 |
+| 1 | 0.507 | 1.0 | 0 | 0 | 0 | - | 0 |
+| 2 | 54.406 | 1.0 | 0 | 0 | 0 | - | 3 |
+| 3 | 54.226 | 1.0 | 0 | 0 | 0 | - | 2 |

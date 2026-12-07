@@ -1,9 +1,9 @@
 {
-  "runId" : "greenfield-0d188d26",
+  "runId" : "greenfield-116a85ee",
   "scenario" : "greenfield",
   "status" : "COMPLETED",
   "invocations" : [ {
-    "endToEndSeconds" : 54.538,
+    "endToEndSeconds" : 54.691,
     "stagesExecuted" : 9,
     "stageSuccessRate" : 1.0,
     "attempts" : 9,
@@ -24,15 +24,15 @@
     "mttrSeconds" : null,
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
-      "design" : 0.034,
-      "docs" : 0.085,
-      "implement" : 0.122,
-      "intake" : 0.066,
-      "plan" : 0.048,
-      "release_readiness" : 26.229,
-      "requirements" : 0.253,
-      "security_review" : 0.07,
-      "tests" : 27.574
+      "design" : 0.041,
+      "docs" : 0.077,
+      "implement" : 0.138,
+      "intake" : 0.069,
+      "plan" : 0.05,
+      "release_readiness" : 26.465,
+      "requirements" : 0.262,
+      "security_review" : 0.095,
+      "tests" : 27.447
     }
   } ]
 }

@@ -4,6 +4,7 @@ package org.sdlcagents.urlshortener;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -38,12 +39,14 @@ public class LinkService {
     private final LinkService self;
     private final long minTtlSeconds;
     private final long maxTtlSeconds;
+    private final Clock clock;
 
     public LinkService(LinkRepository links, ClickEventRepository clicks, CodeGenerator codes,
                        UrlValidator validator, @Value("${shortener.ip-salt:}") String configuredSalt,
                        CacheManager caches, @Lazy LinkService self,
                        @Value("${shortener.min-ttl-seconds:60}") long minTtlSeconds,
-                       @Value("${shortener.max-ttl-seconds:31536000}") long maxTtlSeconds) {
+                       @Value("${shortener.max-ttl-seconds:31536000}") long maxTtlSeconds, Clock clock) {
+        this.clock = clock;
         this.caches = caches;
         this.self = self;
         this.minTtlSeconds = minTtlSeconds;
@@ -86,7 +89,7 @@ public class LinkService {
             }
             code = alias;
         }
-        Instant now = Instant.now();
+        Instant now = clock.instant();
         Instant expiresAt = ttlSeconds == null ? null : now.plusSeconds(ttlSeconds);
         try {
             return view(links.saveAndFlush(new Link(code, url, now, expiresAt)));
@@ -99,7 +102,7 @@ public class LinkService {
     /** Resolves a code. Expiry is checked on every call, including cache hits. */
     public LinkView find(String code) {
         LinkView link = self.load(code);
-        if (link.expiresAt() != null && !link.expiresAt().isAfter(Instant.now())) {
+        if (link.expiresAt() != null && !link.expiresAt().isAfter(clock.instant())) {
             caches.getCache(CacheConfig.LINKS).evict(code);
             throw new ApiExceptionHandler.LinkExpiredException(code);
         }
@@ -121,7 +124,7 @@ public class LinkService {
         if (trimmed != null && trimmed.length() > 512) {
             trimmed = trimmed.substring(0, 512);
         }
-        clicks.save(new ClickEvent(code, Instant.now(), hash(clientAddress), trimmed));
+        clicks.save(new ClickEvent(code, clock.instant(), hash(clientAddress), trimmed));
     }
 
     @Transactional(readOnly = true)

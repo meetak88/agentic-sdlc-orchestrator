@@ -242,8 +242,8 @@ Each entry: the decision, the alternatives considered, and why.
 - **Alternatives:** require the field.
 - **Why:** leaving something out must never mean less oversight.
 
-## D35 — The rate limiter takes a `Clock`; brownfield raises the version (Phase 6)
+## D35 — The shortener takes a `Clock`; brownfield raises the version (Phase 6)
 
-- **Decision:** the shortener's `RateLimitFilter` reads time from an injected `Clock`, and its tests use fixed timestamps. The brownfield plan includes `pom.xml` to set version 1.1.0, so it is approved as a protected path; no dependency is added.
+- **Decision:** the rate limiter, and in v2 link creation, expiry and click times, read an injected `Clock`. Tests set the time themselves and never sleep. The brownfield plan includes `pom.xml` to set version 1.1.0, so it is approved as a protected path; no dependency is added.
 - **Alternatives:** widen the test's tolerance or retry it; edit the version in `url-shortener/` by hand.
-- **Why:** a test that depends on the wall-clock minute fails at random and sends good code back to the coding agent. The shipped module must stay exactly what a run produced.
+- **Why:** a test that depends on the wall clock fails at random and sends good code back to the coding agent. The shipped module must stay exactly what a run produced.

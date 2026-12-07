@@ -1,6 +1,6 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-7a8d129c`
+- Run: `brownfield-091e5949`
 - Status: **FAILED** (stage 'tests' failed: 2 failures, 0 errors in [org.sdlcagents.urlshortener.LinkApiTest.invalidInputIsRejected, org.sdlcagents.urlshortener.LinkApiTest.takenAliasIsAConflictNotAServerError])
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -20,16 +20,16 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.066 |
-| requirements | intake | SUCCEEDED | 1 | 0.268 |
+| intake |  | SUCCEEDED | 1 | 0.065 |
+| requirements | intake | SUCCEEDED | 1 | 0.26 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.234 |
-| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.032 |
-| plan | design | SUCCEEDED | 1 | 0.067 |
-| implement | plan, design | ROLLED_BACK | 1 | 0.124 |
-| security_review | implement | ROLLED_BACK | 1 | 0.069 |
-| tests | implement | FAILED | 1 | 27.8 |
-| docs | implement | ROLLED_BACK | 1 | 0.065 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.235 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.04 |
+| plan | design | SUCCEEDED | 1 | 0.053 |
+| implement | plan, design | ROLLED_BACK | 1 | 0.13 |
+| security_review | implement | ROLLED_BACK | 1 | 0.071 |
+| tests | implement | FAILED | 1 | 27.289 |
+| docs | implement | ROLLED_BACK | 1 | 0.078 |
 | release_readiness | tests, security_review, docs | PENDING | 0 | 0.0 |
 
 ## Approvals
@@ -69,4 +69,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 85.409 | 0.889 | 0 | 0 | 1 | 56.236 | 0 |
+| 1 | 83.734 | 0.889 | 0 | 0 | 1 | 54.966 | 0 |
