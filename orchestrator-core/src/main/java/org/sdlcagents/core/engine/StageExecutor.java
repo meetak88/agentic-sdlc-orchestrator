@@ -233,6 +233,7 @@ final class StageExecutor {
             if (writer.resetToBaseline()) {
                 ctx.services().audit().record("workspace_reset", name,
                         Map.of("reason", "re-running from the baseline snapshot"));
+                invalidateBuiltOn(name);
             }
             return;
         }
@@ -240,6 +241,20 @@ final class StageExecutor {
         if (!restored.isEmpty()) {
             ctx.services().audit().record("workspace_reset", name,
                     Map.of("reason", "undoing this stage's earlier writes", "files", restored));
+        }
+    }
+
+    /**
+     * The reset removed everything written after the baseline, including what later stages added, so
+     * none of their earlier results may be reused even if their inputs look unchanged.
+     */
+    private void invalidateBuiltOn(String anchor) {
+        for (String later : graph.descendants(anchor)) {
+            if (ledger.invalidatePrior(later)) {
+                ctx.services().metrics().replan();
+                ctx.services().audit().record("stage_invalidated", later,
+                        Map.of("reason", "workspace rebuilt because " + anchor + " runs again"));
+            }
         }
     }
 
@@ -274,18 +289,9 @@ final class StageExecutor {
         String actor = decision.approver() == null ? "human" : decision.approver();
         ctx.services().audit().record("approval", name, actor, data);
 
+        writeRequest(request, decision, evidence);
         if (decision.decision() == ApprovalDecision.PENDING) {
             ctx.services().approvals().markPending(request.checkpoint(), name, evidence, request.summary());
-            String grants = "";
-            if (request.hasGrants()) {
-                grants = "Approving also allows writes to protected paths " + request.grantPaths()
-                        + " and the new dependencies " + request.grantDependencies() + ".\n\n";
-            }
-            ctx.writeArtifact("approval_request_" + request.checkpoint() + ".md",
-                    "# Approval required: " + request.checkpoint() + "\n\n" + request.summary() + "\n\n" + grants
-                            + "Evidence hash: `" + evidence + "`\n\nDecide with:\n\n"
-                            + "    POST /workflows/" + ctx.runId() + "/approvals/" + request.checkpoint()
-                            + "  {\"decision\":\"APPROVED\",\"approver\":\"<name>\"}\n");
             metrics.stageFinished(name, StageStatus.AWAITING_APPROVAL.name());
             record(name, StageStatus.AWAITING_APPROVAL, fp, evidence, attempts, "");
             return StageStatus.AWAITING_APPROVAL;
@@ -300,6 +306,26 @@ final class StageExecutor {
                 ctx.decisionsFor(name), List.of(), decision.approver());
         applyGrants(request, decision.approver());
         return null;
+    }
+
+    /** Keeps what was put in front of the approver, also when a standing approval answered it. */
+    private void writeRequest(ApprovalRequest request, ApprovalRecord decision, String evidence) {
+        String grants = "";
+        if (request.hasGrants()) {
+            grants = "Approving also allows writes to protected paths " + request.grantPaths()
+                    + " and the new dependencies " + request.grantDependencies() + ".\n\n";
+        }
+        String outcome;
+        if (decision.decision() == ApprovalDecision.PENDING) {
+            outcome = "Decide with:\n\n    POST /workflows/" + ctx.runId() + "/approvals/" + request.checkpoint()
+                    + "  {\"decision\":\"APPROVED\",\"approver\":\"<name>\"}\n";
+        } else {
+            outcome = "Decision: " + decision.decision() + " by " + decision.approver()
+                    + (decision.autoApproved() ? " (AUTO: no human looked at this run)" : "") + "\n";
+        }
+        ctx.writeArtifact("approval_request_" + request.checkpoint() + ".md",
+                "# Approval: " + request.checkpoint() + "\n\n" + request.summary() + "\n\n" + grants
+                        + "Evidence hash: `" + evidence + "`\n\n" + outcome);
     }
 
     /** The approver sees the output and the grants it unlocks; both are bound into the evidence hash. */

@@ -164,7 +164,7 @@ class WorkflowApiTest {
             assertEquals(Boolean.TRUE, approval.get("auto_approved"), approval.toString());
         }
         String summary = Files.readString(Path.of("target", "api-scenarios", "brownfield", "summary.md"));
-        assertTrue(summary.contains("| design_approval | APPROVED | demo-tech-lead | AUTO (standing approval) |"), summary);
+        assertTrue(summary.contains("| design_approval | APPROVED | demo-tech-lead | AUTO (no human) |"), summary);
         assertTrue(summary.indexOf("| intake |") < summary.indexOf("| release_readiness |"), "stages in order");
     }
 

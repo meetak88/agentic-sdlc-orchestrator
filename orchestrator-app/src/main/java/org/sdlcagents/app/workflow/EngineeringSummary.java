@@ -42,6 +42,7 @@ final class EngineeringSummary {
     String markdown() {
         header();
         stages();
+        replans();
         approvals();
         requirements();
         decisions();
@@ -61,19 +62,44 @@ final class EngineeringSummary {
         }
         md.append("\n- Model profile: ").append(profile);
         md.append("\n- Standing approvals (--auto-approve): ").append(run.autoApprove() ? "yes" : "no");
+        if (run.fault() != null) {
+            md.append("\n- **Fault drill: ").append(run.fault()).append("** (the failure was injected on purpose)");
+        }
         md.append("\n- Audit chain: ").append(audit.valid() ? "valid" : "BROKEN").append(", ")
                 .append(audit.events()).append(" events\n");
-        Set<String> fallbacks = new LinkedHashSet<>();
-        for (AuditEvent e : events) {
-            if (e.type().equals("llm_fallback")) {
-                fallbacks.add(e.stage());
-            }
-        }
-        if (!fallbacks.isEmpty()) {
-            md.append("\n> **WARNING: MOCK FALLBACK USED** by ").append(String.join(", ", fallbacks))
-                    .append(". That output is canned, not the work of the real model.\n");
+        String warning = fallbackWarning(events);
+        if (!warning.isEmpty()) {
+            md.append("\n").append(warning);
         }
         md.append("\n## Requirement\n\n").append(run.requirement().strip()).append("\n");
+    }
+
+    /** A Markdown block naming the stages answered by the mock fallback, or empty when none were. */
+    static String fallbackWarning(List<AuditEvent> events) {
+        Set<String> stages = new LinkedHashSet<>();
+        for (AuditEvent e : events) {
+            if (e.type().equals("llm_fallback")) {
+                stages.add(e.stage());
+            }
+        }
+        if (stages.isEmpty()) {
+            return "";
+        }
+        return "> **WARNING: MOCK FALLBACK USED** by " + String.join(", ", stages)
+                + ". That output is canned, not the work of the real model.\n";
+    }
+
+    private void replans() {
+        List<Replans.Invocation> resumes = Replans.of(events);
+        if (resumes.isEmpty()) {
+            return;
+        }
+        md.append("\n## Resumes and re-planning\n\n| Invocation | Reused | Run | Skipped |\n|---|---|---|---|\n");
+        for (Replans.Invocation i : resumes) {
+            md.append("| ").append(i.invocation()).append(" | ").append(String.join(", ", i.reused()))
+                    .append(" | ").append(String.join(", ", i.rerun())).append(" | ")
+                    .append(String.join(", ", i.skipped())).append(" |\n");
+        }
     }
 
     private void stages() {
@@ -111,7 +137,7 @@ final class EngineeringSummary {
             }
             Map<?, ?> data = CanonicalJson.mapper().readValue(e.dataJson(), Map.class);
             String how = "PENDING".equals(data.get("decision")) ? "waiting"
-                    : Boolean.TRUE.equals(data.get("auto_approved")) ? "AUTO (standing approval)" : "human";
+                    : Boolean.TRUE.equals(data.get("auto_approved")) ? "AUTO (no human)" : "human";
             String who = "waiting".equals(how) ? "-" : e.actor();
             rows.add("| " + data.get("checkpoint") + " | " + data.get("decision") + " | " + who + " | " + how + " |\n");
         }

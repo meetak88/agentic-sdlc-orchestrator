@@ -1,0 +1,11 @@
+# Approval: release_approval
+
+WARNING: MOCK FALLBACK USED. The real model failed and canned mock output was used by: codebase_analysis, requirements, design, plan, implement, docs, release_readiness. Do not treat that output as the work of the real model.
+
+UAT: release candidate is ready.
+Checklist: [{check=mvn verify succeeds, ok=true, detail=green}, {check=tests pass, ok=true, detail=14 run, 0 failed, 0 errors}, {check=line coverage >= 0.7, ok=true, detail=0.952}, {check=no blocking policy finding, ok=true, detail=[]}, {check=documentation updated, ok=true, detail={files=[openapi.yaml, README.md]}}, {check=change within policy limits, ok=true, detail=10 files, 150 lines}]
+Changed files: {README.md=4, openapi.yaml=8, src/main/java/org/sdlcagents/urlshortener/ApiExceptionHandler.java=22, src/main/java/org/sdlcagents/urlshortener/Link.java=12, src/main/java/org/sdlcagents/urlshortener/LinkController.java=11, src/main/java/org/sdlcagents/urlshortener/LinkService.java=50, src/main/resources/application.yml=2, src/main/resources/db/migration/V2__add_link_expiry.sql=3, src/test/java/org/sdlcagents/urlshortener/LinkApiTest.java=32, src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java=6}
+
+Evidence hash: `ac199cdcee70286d`
+
+Decision: APPROVED by demo-release-manager (AUTO: no human looked at this run)

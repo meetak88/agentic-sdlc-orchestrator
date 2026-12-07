@@ -70,6 +70,17 @@ final class RunLedger {
         prior.putAll(saved);
     }
 
+    /** Marks work of an earlier invocation as discarded, so it is neither reused nor resumed. */
+    synchronized boolean invalidatePrior(String name) {
+        StageRecord record = prior.get(name);
+        if (record == null || records.containsKey(name)
+                || (record.status() != StageStatus.SUCCEEDED && record.status() != StageStatus.AWAITING_APPROVAL)) {
+            return false;
+        }
+        prior.put(name, record.withStatus(StageStatus.ROLLED_BACK));
+        return true;
+    }
+
     synchronized void dropPrior(String name) {
         prior.remove(name);
     }

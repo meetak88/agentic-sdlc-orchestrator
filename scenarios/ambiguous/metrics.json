@@ -1,12 +1,12 @@
 {
-  "runId" : "ambiguous-ee26ba4a",
+  "runId" : "ambiguous-a23d77c8",
   "scenario" : "ambiguous",
-  "status" : "AWAITING_APPROVAL",
+  "status" : "COMPLETED",
   "invocations" : [ {
-    "endToEndSeconds" : 0.51,
-    "stagesExecuted" : 2,
+    "endToEndSeconds" : 0.504,
+    "stagesExecuted" : 3,
     "stageSuccessRate" : 1.0,
-    "attempts" : 3,
+    "attempts" : 4,
     "failures" : 0,
     "retries" : 0,
     "retryRate" : 0.0,
@@ -25,8 +25,71 @@
     "unrecoveredIncidents" : [ ],
     "stageLatencySeconds" : {
       "clarify" : 0.014,
-      "intake" : 0.067,
-      "requirements" : 0.256
+      "codebase_analysis" : 0.226,
+      "intake" : 0.07,
+      "requirements" : 0.254
+    }
+  }, {
+    "endToEndSeconds" : 53.489,
+    "stagesExecuted" : 8,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 7,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 0,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 3,
+      "denied" : 0,
+      "pending" : 0
+    },
+    "replans" : 0,
+    "feedbackLoops" : 0,
+    "reusedStages" : 3,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "clarify" : 0.007,
+      "design" : 0.029,
+      "docs" : 0.06,
+      "implement" : 0.062,
+      "plan" : 0.035,
+      "release_readiness" : 26.471,
+      "security_review" : 0.058,
+      "tests" : 26.8
+    }
+  }, {
+    "endToEndSeconds" : 54.23,
+    "stagesExecuted" : 8,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 8,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 0,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 2,
+      "denied" : 0,
+      "pending" : 0
+    },
+    "replans" : 8,
+    "feedbackLoops" : 0,
+    "reusedStages" : 2,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "design" : 0.031,
+      "docs" : 0.055,
+      "implement" : 0.108,
+      "plan" : 0.025,
+      "release_readiness" : 26.5,
+      "requirements" : 0.041,
+      "security_review" : 0.063,
+      "tests" : 27.42
     }
   } ]
 }

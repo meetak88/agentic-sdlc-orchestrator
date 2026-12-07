@@ -35,6 +35,11 @@ public record SdlcProperties(@DefaultValue(".") String home, @DefaultValue("runs
         return homePath().resolve("policy").resolve("policy.json");
     }
 
+    /** The product that brownfield changes start from. */
+    public Path existingProject() {
+        return homePath().resolve("url-shortener");
+    }
+
     public Path demoApprovalsFile() {
         return homePath().resolve("policy").resolve("approvals.demo.json");
     }

@@ -63,9 +63,6 @@ public class LinkService {
             if (RESERVED.contains(alias.toLowerCase())) {
                 throw new ApiExceptionHandler.AliasConflictException("alias is reserved: " + alias);
             }
-            if (links.existsByCode(alias)) {
-                throw new ApiExceptionHandler.AliasConflictException("alias already taken: " + alias);
-            }
             code = alias;
         }
         return view(links.saveAndFlush(new Link(code, url, Instant.now())));

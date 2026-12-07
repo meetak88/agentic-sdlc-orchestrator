@@ -1,6 +1,6 @@
 # Engineering summary: greenfield
 
-- Run: `greenfield-aba89197`
+- Run: `greenfield-c51f229b`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
@@ -18,24 +18,24 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.066 |
-| requirements | intake | SUCCEEDED | 1 | 0.249 |
+| intake |  | SUCCEEDED | 1 | 0.089 |
+| requirements | intake | SUCCEEDED | 1 | 0.254 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
 | codebase_analysis | intake | SKIPPED | 0 | 0.0 |
-| design | clarify, codebase_analysis | SUCCEEDED | 1 | 0.034 |
-| plan | design | SUCCEEDED | 1 | 0.051 |
-| implement | plan | SUCCEEDED | 1 | 0.12 |
-| security_review | implement | SUCCEEDED | 1 | 0.071 |
-| tests | implement | SUCCEEDED | 1 | 27.383 |
-| docs | implement | SUCCEEDED | 1 | 0.08 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 25.868 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.033 |
+| plan | design | SUCCEEDED | 1 | 0.047 |
+| implement | plan, design | SUCCEEDED | 1 | 0.128 |
+| security_review | implement | SUCCEEDED | 1 | 0.072 |
+| tests | implement | SUCCEEDED | 1 | 26.982 |
+| docs | implement | SUCCEEDED | 1 | 0.082 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.636 |
 
 ## Approvals
 
 | Checkpoint | Decision | Approver | How |
 |---|---|---|---|
-| design_approval | APPROVED | demo-tech-lead | AUTO (standing approval) |
-| release_approval | APPROVED | demo-release-manager | AUTO (standing approval) |
+| design_approval | APPROVED | demo-tech-lead | AUTO (no human) |
+| release_approval | APPROVED | demo-release-manager | AUTO (no human) |
 
 ## Assumptions and open questions
 
@@ -73,7 +73,7 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 - `src/main/java/org/sdlcagents/urlshortener/Link.java`: 50 lines
 - `src/main/java/org/sdlcagents/urlshortener/LinkController.java`: 67 lines
 - `src/main/java/org/sdlcagents/urlshortener/LinkRepository.java`: 13 lines
-- `src/main/java/org/sdlcagents/urlshortener/LinkService.java`: 152 lines
+- `src/main/java/org/sdlcagents/urlshortener/LinkService.java`: 149 lines
 - `src/main/java/org/sdlcagents/urlshortener/RateLimitFilter.java`: 67 lines
 - `src/main/java/org/sdlcagents/urlshortener/RedirectController.java`: 30 lines
 - `src/main/java/org/sdlcagents/urlshortener/UrlShortenerApplication.java`: 13 lines
@@ -86,7 +86,7 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 ## Test and release evidence
 
 - Tests: 10 run, 0 failures, 0 errors
-- Line coverage: 0.951
+- Line coverage: 0.957
 - [x] mvn verify succeeds
 - [x] tests pass
 - [x] line coverage >= 0.7
@@ -98,4 +98,4 @@ addresses must not be stored. Redirect p95 latency must stay under 50 ms on a si
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 53.985 | 1.0 | 0 | 0 | 0 | - | 0 |
+| 1 | 54.387 | 1.0 | 0 | 0 | 0 | - | 0 |

@@ -1,6 +1,5 @@
 package org.sdlcagents.agents.observe;
 
-import java.util.List;
 import java.util.Map;
 
 import io.micrometer.observation.Observation;
@@ -41,10 +40,11 @@ public final class ObservedAgent implements StageAgent {
             span.error(e);
             throw e;
         } finally {
-            List<String> fallbacks = LlmFallbacks.drain();
-            for (String reason : fallbacks) {
-                ctx.services().metrics().fallback();
-                ctx.services().audit().record("llm_fallback", stage, Map.of("agent", agentName, "reason", reason));
+            for (LlmFallbacks.Note note : LlmFallbacks.drain()) {
+                if (note.type().equals(LlmFallbacks.FALLBACK)) {
+                    ctx.services().metrics().fallback();
+                }
+                ctx.services().audit().record(note.type(), stage, Map.of("agent", agentName, "reason", note.detail()));
             }
             span.stop();
         }

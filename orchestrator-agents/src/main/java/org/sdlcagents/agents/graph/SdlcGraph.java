@@ -60,8 +60,7 @@ public final class SdlcGraph {
         AgentModel model = new AgentModel(chat);
         StageGraph graph = new StageGraph();
         graph.add(stage("intake", "Orchestrator", new IntakeAgent())
-                .usesInputs(true)
-                .fingerprintExtra(ctx -> BaselineView.treeHash(ctx))
+                .fingerprintExtra(ctx -> requirementAndCode(ctx))
                 .build());
         graph.add(stage("requirements", "RequirementsAgent", new RequirementsAgent(model))
                 .dependsOn("intake")
@@ -78,11 +77,10 @@ public final class SdlcGraph {
         graph.add(stage("codebase_analysis", "CodebaseAnalysisAgent", new CodebaseAnalysisAgent(model))
                 .dependsOn("intake")
                 .condition(ctx -> BaselineView.hasJavaSources(ctx))
-                .usesInputs(true)
-                .fingerprintExtra(ctx -> BaselineView.treeHash(ctx))
+                .fingerprintExtra(ctx -> requirementAndCode(ctx))
                 .build());
         graph.add(stage("design", "DesignAgent", new DesignAgent(model))
-                .dependsOn("clarify", "codebase_analysis")
+                .dependsOn("requirements", "clarify", "codebase_analysis")
                 .maxRetries(2)
                 .retryOnGateFailure(true)
                 .entryGate("requirements are available", ctx -> ctx.hasOutput("requirements")
@@ -93,7 +91,7 @@ public final class SdlcGraph {
                 .dependsOn("design")
                 .build());
         graph.add(stage("implement", "ImplementationAgent", new ImplementationAgent(model))
-                .dependsOn("plan")
+                .dependsOn("plan", "design")
                 .maxRetries(1)
                 .retryOnGateFailure(true)
                 .rollbackOnFailure(true)
@@ -101,7 +99,7 @@ public final class SdlcGraph {
                 .build());
         graph.add(stage("tests", "TestAgent", new TestAgent(builds))
                 .dependsOn("implement")
-                .maxRetries(0)
+                .maxRetries(2)
                 .feedbackTo("implement", 3)
                 .rollbackOnFailure(true)
                 .exitGate("tests ran and passed", ctx -> TestAgent.testsRan(ctx))
@@ -129,6 +127,11 @@ public final class SdlcGraph {
                 .build());
         graph.validate();
         return graph;
+    }
+
+    /** Neither intake nor analysis reads the human answers, so new answers must not re-run them. */
+    private static List<String> requirementAndCode(WorkflowContext ctx) {
+        return List.of(ctx.requirement(), BaselineView.treeHash(ctx));
     }
 
     private StageAgent observed(String stage, String agentName, StageAgent agent) {

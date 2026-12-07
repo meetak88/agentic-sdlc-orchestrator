@@ -4,11 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
-/** The mock's code templates, and the seeded v1 project the brownfield scenario changes. */
+/** The mock's code templates. */
 public final class MockTemplates {
 
     private static final String JAVA = "src/main/java/org/sdlcagents/urlshortener/";
@@ -26,6 +24,11 @@ public final class MockTemplates {
     private MockTemplates() {
     }
 
+    /** The files of the greenfield product, i.e. what {@code url-shortener/} holds. */
+    public static List<String> v1Files() {
+        return V1_FILES;
+    }
+
     /** Template text with LF line endings. */
     public static String read(String name) {
         try (InputStream in = MockTemplates.class.getResourceAsStream("/mock/templates/" + name)) {
@@ -33,23 +36,6 @@ public final class MockTemplates {
                 throw new IllegalStateException("missing mock template " + name);
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    /**
-     * Writes the brownfield starting point: v1 with one planted defect (a taken custom alias is not
-     * checked, so it surfaces as a server error). This seeds a workspace before a run; it is not an agent write.
-     */
-    public static void seedBrownfield(Path workspace) {
-        try {
-            for (String file : V1_FILES) {
-                String source = file.equals(JAVA + "LinkService.java") ? "seed/" + file : "v1/" + file;
-                Path target = workspace.resolve(file);
-                Files.createDirectories(target.getParent());
-                Files.writeString(target, read(source), StandardCharsets.UTF_8);
-            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

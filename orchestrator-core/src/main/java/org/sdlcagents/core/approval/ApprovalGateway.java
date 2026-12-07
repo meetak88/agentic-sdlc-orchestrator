@@ -54,9 +54,20 @@ public final class ApprovalGateway {
         return store.pending(runId);
     }
 
+    /** A decision on a pending request made by a script (a demo), recorded as automatic. */
+    public synchronized ApprovalRecord decidePendingScripted(String checkpoint, ApprovalDecision decision,
+                                                             String approver, String note) {
+        return decide(checkpoint, decision, approver, note, true);
+    }
+
     /** A human decision on a pending request, bound to the evidence that was shown. */
     public synchronized ApprovalRecord decidePending(String checkpoint, ApprovalDecision decision, String approver,
                                                      String note) {
+        return decide(checkpoint, decision, approver, note, false);
+    }
+
+    private ApprovalRecord decide(String checkpoint, ApprovalDecision decision, String approver, String note,
+                                  boolean scripted) {
         if (decision == ApprovalDecision.PENDING) {
             throw new IllegalArgumentException("a decision must be APPROVED or DENIED");
         }
@@ -67,7 +78,7 @@ public final class ApprovalGateway {
         if (!pending.containsKey(checkpoint)) {
             throw new IllegalStateException("no pending approval '" + checkpoint + "' (pending: " + pending.keySet() + ")");
         }
-        ApprovalRecord entry = record(checkpoint, decision, approver, note, pending.get(checkpoint).evidenceHash(), false);
+        ApprovalRecord entry = record(checkpoint, decision, approver, note, pending.get(checkpoint).evidenceHash(), scripted);
         store.removePending(runId, checkpoint);
         return entry;
     }

@@ -1,0 +1,5 @@
+{
+  "threat_scope": "Reject private, loopback and link-local targets",
+  "authentication": "No authentication added",
+  "code_length": "10 characters"
+}

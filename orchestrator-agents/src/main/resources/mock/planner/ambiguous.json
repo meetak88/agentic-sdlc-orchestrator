@@ -1,0 +1,10 @@
+{
+  "summary": "Reject internal link targets. No protected paths, no new dependencies.",
+  "tasks": [
+    {"id": "T1", "title": "Reject internal targets", "deps": [], "files": ["src/main/java/org/sdlcagents/urlshortener/UrlValidator.java"]},
+    {"id": "T2", "title": "Tests for rejected targets", "deps": ["T1"], "files": ["src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java"]},
+    {"id": "T3", "title": "Document the restriction", "deps": ["T1"], "files": ["README.md"]}
+  ],
+  "protectedPaths": [],
+  "newDependencies": []
+}

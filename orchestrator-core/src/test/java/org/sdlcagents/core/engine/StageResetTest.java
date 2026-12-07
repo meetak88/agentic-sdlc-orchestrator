@@ -1,6 +1,7 @@
 package org.sdlcagents.core.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -48,5 +49,35 @@ class StageResetTest {
         assertEquals("from implement\nnoted by docs", Files.readString(h.workspaceDir().resolve("code.txt")));
         assertEquals("notes\n", Files.readString(h.workspaceDir().resolve("notes.md")));
         assertEquals(Set.of("code.txt", "notes.md"), h.ctx.services().writer().changeLog().changedLines().keySet());
+    }
+
+    @Test
+    void aRerunOfImplementAlsoRerunsLaterStagesWhoseInputsLookUnchanged() throws IOException {
+        Harness h = new Harness(dir);
+
+        assertEquals(RunStatus.COMPLETED, h.run(writingGraph(h), "first requirement"));
+        assertEquals(RunStatus.COMPLETED, h.run(writingGraph(h), "second requirement"));
+
+        assertEquals(2, h.calls("implement"));
+        assertEquals(2, h.calls("docs"), "implement produced the same output, but the reset removed what docs wrote");
+        assertEquals("notes\n", Files.readString(h.workspaceDir().resolve("notes.md")));
+        assertTrue(h.auditStore.events(Harness.RUN_ID).stream()
+                .anyMatch(e -> e.type().equals("stage_invalidated") && "docs".equals(e.stage())));
+    }
+
+    private static StageGraph writingGraph(Harness h) {
+        StageGraph graph = new StageGraph();
+        graph.add(StageDefinition.builder("implement", ctx -> {
+            h.call("implement");
+            ctx.services().writer().apply("implement",
+                    List.of(new Edit("code.txt", EditOp.CREATE, "same code\n", null, "implement")));
+            return Map.of("ok", true);
+        }).usesInputs(true).build());
+        graph.add(StageDefinition.builder("docs", ctx -> {
+            h.call("docs");
+            ctx.services().writer().apply("docs", List.of(new Edit("notes.md", EditOp.CREATE, "notes\n", null, "docs")));
+            return Map.of("ok", true);
+        }).dependsOn("implement").build());
+        return graph;
     }
 }

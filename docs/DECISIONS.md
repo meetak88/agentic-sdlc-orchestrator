@@ -195,3 +195,33 @@ Each entry: the decision, the alternatives considered, and why.
 - **Decision:** if any `llm_fallback` event exists for the run, the `release_approval` request starts with "WARNING: MOCK FALLBACK USED" and names the stages. The engineering summary carries the same warning.
 - **Alternatives:** block the release; mention it only in metrics.
 - **Why:** the human decides, but must not be able to miss that some output is canned.
+
+## D28 — Changes start from `url-shortener/`, and the planted defect lives there (Phase 4)
+
+- **Decision:** brownfield and ambiguous copy `url-shortener/` into the run workspace before the run and audit it as `workspace_seeded`. The missing alias check moved from a separate seed file into the greenfield template, so the module itself has the defect.
+- **Alternatives:** keep a seeded copy; copy the module and then remove the check.
+- **Why:** impact analysis and the fix work on the code that is really in the repository, with no hidden mutation. The price is a known defect in the shipped module until a brownfield result is adopted.
+
+## D29 — Re-planning needs honest dependencies and honest evidence (Phase 4)
+
+- **Decision:** `design` now depends on `requirements`, and `implement` on `design`, because they read those outputs. `intake` and `codebase_analysis` no longer fingerprint the human answers. When `implement` runs again, every earlier result built on it is invalidated, because the reset to the baseline removed their writes. `design_approval` evidence includes the design hash, `release_approval` evidence the workspace hash.
+- **Alternatives:** re-run everything after new answers; trust output fingerprints alone.
+- **Why:** an undeclared read means a stale result is reused, and an approval must not carry over to content the approver never saw.
+
+## D30 — Scripted decisions are automatic decisions (Phase 4)
+
+- **Decision:** `--approve-clarify` approves the assumed defaults as `demo-product-owner` with `auto_approved: true`. It is a separate flag; `approvals.demo.json` still never covers `clarify`. Every approval request is saved as an artifact, also when a standing approval answers it.
+- **Alternatives:** add `clarify` to the standing approvals; require the REST API for the demo.
+- **Why:** the ambiguous scenario must stop by default, and a script must never look like a person in the audit log.
+
+## D31 — Fault drills inject only the failure (Phase 4)
+
+- **Decision:** `--fault <name>` swaps the model or the build runner of that run; everything that reacts is production code. The fault is stored with the run, drills always use the mock model, and each drill checks its own expectations from the audit log and disk.
+- **Alternatives:** fault switches inside the engine or agents; scripted audit output.
+- **Why:** a drill is evidence only if the reaction is real. No test hook sits in the normal code path.
+
+## D32 — What is retried (Phase 4)
+
+- **Decision:** the test stage retries transient failures twice (a build timeout is now transient). Failing tests are not retried; they go back to `implement`. Model calls record every failed attempt and the opening of the circuit as audit events.
+- **Alternatives:** re-run failing tests; keep model retries invisible.
+- **Why:** re-running a red build hides defects, and an operator needs to see why a fallback happened.

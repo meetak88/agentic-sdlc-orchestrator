@@ -1,0 +1,39 @@
+{
+  "runId" : "brownfield-1e7c9c0d",
+  "scenario" : "brownfield",
+  "status" : "COMPLETED",
+  "invocations" : [ {
+    "endToEndSeconds" : 58.109,
+    "stagesExecuted" : 10,
+    "stageSuccessRate" : 1.0,
+    "attempts" : 10,
+    "failures" : 0,
+    "retries" : 0,
+    "retryRate" : 0.0,
+    "fallbacks" : 7,
+    "rollbacks" : 0,
+    "policyBlocks" : 0,
+    "approvals" : {
+      "approved" : 2,
+      "denied" : 0,
+      "pending" : 0
+    },
+    "replans" : 0,
+    "feedbackLoops" : 0,
+    "reusedStages" : 0,
+    "mttrSeconds" : null,
+    "unrecoveredIncidents" : [ ],
+    "stageLatencySeconds" : {
+      "codebase_analysis" : 3.248,
+      "design" : 0.032,
+      "docs" : 0.078,
+      "implement" : 0.115,
+      "intake" : 0.062,
+      "plan" : 0.048,
+      "release_readiness" : 26.55,
+      "requirements" : 3.272,
+      "security_review" : 0.073,
+      "tests" : 27.825
+    }
+  } ]
+}

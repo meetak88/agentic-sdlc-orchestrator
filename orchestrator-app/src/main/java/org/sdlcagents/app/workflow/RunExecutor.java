@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import io.micrometer.core.instrument.MeterRegistry;
-import org.sdlcagents.agents.graph.SdlcGraph;
 import org.sdlcagents.app.config.SdlcProperties;
 import org.sdlcagents.app.persistence.RunEntity;
 import org.sdlcagents.core.approval.ApprovalGateway;
@@ -34,7 +33,7 @@ import org.springframework.stereotype.Component;
 public class RunExecutor {
 
     private final SdlcProperties properties;
-    private final SdlcGraph graph;
+    private final GraphSource graphs;
     private final PolicyEngine policy;
     private final KillSwitch killSwitch;
     private final MeterRegistry meters;
@@ -44,11 +43,11 @@ public class RunExecutor {
     private final AuditLogs audits;
     private final RunReporter reporter;
 
-    public RunExecutor(SdlcProperties properties, SdlcGraph graph, PolicyEngine policy, KillSwitch killSwitch,
+    public RunExecutor(SdlcProperties properties, GraphSource graphs, PolicyEngine policy, KillSwitch killSwitch,
                        MeterRegistry meters, WorkflowStateStore states, ApprovalStore approvals, ChangeStore changes,
                        AuditLogs audits, RunReporter reporter) {
         this.properties = properties;
-        this.graph = graph;
+        this.graphs = graphs;
         this.policy = policy;
         this.killSwitch = killSwitch;
         this.meters = meters;
@@ -74,7 +73,7 @@ public class RunExecutor {
         WorkflowContext ctx = new WorkflowContext(runId, run.scenario(), run.requirement(), runDir,
                 new WorkflowServices(policy, gateway, audit, metrics, writer));
         ctx.putAnswers(answers);
-        WorkflowEngine engine = new WorkflowEngine(graph.create(), ctx, Map.of(), states, killSwitch,
+        WorkflowEngine engine = new WorkflowEngine(graphs.create(run.fault()), ctx, Map.of(), states, killSwitch,
                 EngineSettings.defaults());
         RunStatus status = engine.run();
         reporter.report(run, status, metrics.summary());

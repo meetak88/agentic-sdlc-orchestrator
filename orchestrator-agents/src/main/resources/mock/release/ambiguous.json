@@ -1,0 +1,6 @@
+{
+  "version": "1.0.1",
+  "highlights": ["MOCK: link targets on private, loopback and link-local addresses are rejected"],
+  "rollbackPlan": "Redeploy 1.0.0; no data or schema change.",
+  "risks": ["Host names are not resolved", "No authentication"]
+}

@@ -1,10 +1,10 @@
 # Engineering summary: brownfield
 
-- Run: `brownfield-adb9ed63`
+- Run: `brownfield-16529fad`
 - Status: **COMPLETED**
 - Model profile: mock
 - Standing approvals (--auto-approve): yes
-- Audit chain: valid, 55 events
+- Audit chain: valid, 56 events
 
 ## Requirement
 
@@ -19,24 +19,24 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | Stage | Depends on | Status | Attempts | Seconds |
 |---|---|---|---|---|
-| intake |  | SUCCEEDED | 1 | 0.08 |
-| requirements | intake | SUCCEEDED | 1 | 0.273 |
+| intake |  | SUCCEEDED | 1 | 0.065 |
+| requirements | intake | SUCCEEDED | 1 | 0.243 |
 | clarify | requirements | SKIPPED | 0 | 0.0 |
-| codebase_analysis | intake | SUCCEEDED | 1 | 0.244 |
-| design | clarify, codebase_analysis | SUCCEEDED | 1 | 0.033 |
-| plan | design | SUCCEEDED | 1 | 0.045 |
-| implement | plan | SUCCEEDED | 1 | 0.136 |
-| security_review | implement | SUCCEEDED | 1 | 0.085 |
-| tests | implement | SUCCEEDED | 1 | 28.102 |
-| docs | implement | SUCCEEDED | 1 | 0.08 |
-| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 26.978 |
+| codebase_analysis | intake | SUCCEEDED | 1 | 0.217 |
+| design | requirements, clarify, codebase_analysis | SUCCEEDED | 1 | 0.032 |
+| plan | design | SUCCEEDED | 1 | 0.05 |
+| implement | plan, design | SUCCEEDED | 1 | 0.113 |
+| security_review | implement | SUCCEEDED | 1 | 0.08 |
+| tests | implement | SUCCEEDED | 1 | 29.03 |
+| docs | implement | SUCCEEDED | 1 | 0.085 |
+| release_readiness | tests, security_review, docs | SUCCEEDED | 1 | 27.196 |
 
 ## Approvals
 
 | Checkpoint | Decision | Approver | How |
 |---|---|---|---|
-| design_approval | APPROVED | demo-tech-lead | AUTO (standing approval) |
-| release_approval | APPROVED | demo-release-manager | AUTO (standing approval) |
+| design_approval | APPROVED | demo-tech-lead | AUTO (no human) |
+| release_approval | APPROVED | demo-release-manager | AUTO (no human) |
 
 ## Assumptions and open questions
 
@@ -88,4 +88,4 @@ Existing clients and existing data must keep working (backward compatible, no do
 
 | # | End to end (s) | Success rate | Retries | Fallbacks | Rollbacks | MTTR (s) | Reused |
 |---|---|---|---|---|---|---|---|
-| 1 | 55.937 | 1.0 | 0 | 0 | 0 | - | 0 |
+| 1 | 56.926 | 1.0 | 0 | 0 | 0 | - | 0 |

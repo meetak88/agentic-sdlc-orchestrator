@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +29,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class RunReporter {
+
+    private static final List<String> EVIDENCE = List.of("clarifications.md", "release_report.md",
+            "approval_request_release_approval.md");
 
     private final SdlcProperties properties;
     private final AuditStore audits;
@@ -61,15 +65,56 @@ public class RunReporter {
         for (AuditEvent event : events) {
             log.append(CanonicalJson.write(event)).append('\n');
         }
-        String profile = environment.acceptsProfiles(Profiles.of("real")) ? "real" : "mock";
+        String profile = run.fault() == null && environment.acceptsProfiles(Profiles.of("real")) ? "real" : "mock";
         String summary = new EngineeringSummary(run, profile, report,
                 states.load(run.runId()).orElseThrow(), events, changes.entries(run.runId())).markdown();
 
-        Path scenario = properties.scenariosPath().resolve(run.scenario());
-        write(scenario.resolve("audit.jsonl"), log.toString());
-        write(scenario.resolve("metrics.json"), json);
-        write(scenario.resolve("summary.md"), summary);
+        Path folder = folder(run);
+        write(folder.resolve("audit.jsonl"), log.toString());
+        write(folder.resolve("metrics.json"), json);
+        write(folder.resolve("summary.md"), summary);
         write(runDir.resolve("artifacts").resolve("summary.md"), summary);
+        flagFallbacks(runDir.resolve("artifacts").resolve("release_report.md"), events);
+        for (String name : EVIDENCE) {
+            copy(runDir.resolve("artifacts").resolve(name), folder.resolve(name));
+        }
+    }
+
+    /** Where the outputs of a run are saved: by scenario, or by fault drill. */
+    public Path folder(RunEntity run) {
+        if (run.fault() != null) {
+            return properties.scenariosPath().resolve("faults").resolve(run.fault());
+        }
+        return properties.scenariosPath().resolve(run.scenario());
+    }
+
+    /** The release report must not read like the real model's work when some of it is canned. */
+    private static void flagFallbacks(Path report, List<AuditEvent> events) {
+        String warning = EngineeringSummary.fallbackWarning(events);
+        if (warning.isEmpty() || !Files.isRegularFile(report)) {
+            return;
+        }
+        try {
+            String text = Files.readString(report, StandardCharsets.UTF_8);
+            if (!text.startsWith(warning)) {
+                write(report, warning + "\n" + text);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Copies an artifact next to the saved outputs, removing a stale copy of an earlier run. */
+    private static void copy(Path artifact, Path target) {
+        try {
+            if (Files.isRegularFile(artifact)) {
+                Files.copy(artifact, target, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.deleteIfExists(target);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public Optional<MetricsReport> metrics(Path runDir) {

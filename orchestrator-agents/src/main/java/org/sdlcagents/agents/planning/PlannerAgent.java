@@ -1,7 +1,9 @@
 package org.sdlcagents.agents.planning;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.sdlcagents.agents.support.Answers;
 import org.sdlcagents.core.context.TransientStageException;
 import org.sdlcagents.core.context.WorkflowContext;
 import org.sdlcagents.core.graph.StageAgent;
@@ -28,14 +30,14 @@ public final class PlannerAgent implements StageAgent {
 
     @Override
     public Map<String, Object> run(WorkflowContext ctx) {
-        String system = "[agent:planner] [scenario:" + ctx.scenario() + "]\n" + INSTRUCTIONS;
+        String system = "[agent:planner] [scenario:" + ctx.scenario() + "]\n" + INSTRUCTIONS + Answers.block(ctx);
         String request = "Requirement:\n" + ctx.requirement()
                 + "\n\nDesign:\n" + CanonicalJson.write(ctx.output("design"))
                 + "\n\nFeedback on earlier attempts:\n" + String.join("\n", ctx.feedbackFor("plan"));
         Plan plan;
         try {
             plan = chat.prompt()
-                    .system(system)
+                    .system(s -> s.text("{system}").param("system", system))
                     .user(u -> u.text("{request}").param("request", request))
                     .call()
                     .entity(Plan.class);
@@ -48,7 +50,10 @@ public final class PlannerAgent implements StageAgent {
         ctx.decide("plan", plan.tasks().size() + " tasks; protected paths " + plan.protectedPaths()
                 + "; new dependencies " + plan.newDependencies(), plan.summary(), ctx.decisionsFor("design"));
         ctx.writeArtifact("plan.json", plan);
-        return plan.toOutput();
+        // binds design_approval to the design: a changed design is asked again even if the tasks are the same
+        Map<String, Object> output = new LinkedHashMap<>(plan.toOutput());
+        output.put("designHash", CanonicalJson.fingerprint(ctx.output("design")));
+        return output;
     }
 
 }

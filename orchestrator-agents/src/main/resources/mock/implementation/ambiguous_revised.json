@@ -1,0 +1,8 @@
+{
+  "notes": "MOCK: internal targets are rejected and codes have 10 characters.",
+  "edits": [
+    {"path": "src/main/java/org/sdlcagents/urlshortener/UrlValidator.java", "op": "REPLACE", "findTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/UrlValidator.java", "contentTemplate": "secure/src/main/java/org/sdlcagents/urlshortener/UrlValidator.java"},
+    {"path": "src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java", "op": "REPLACE", "findTemplate": "v1/src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java", "contentTemplate": "secure_long/src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java"},
+    {"path": "src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java", "op": "REPLACE", "findTemplate": "v1/src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java", "contentTemplate": "secure_long/src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java"}
+  ]
+}

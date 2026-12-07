@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import org.sdlcagents.core.context.StageException;
+import org.sdlcagents.core.context.TransientStageException;
 
 /**
  * Runs the Maven wrapper on the workspace project in a child process. The generated code runs inside
@@ -75,7 +76,7 @@ public final class MavenBuildRunner implements BuildRunner {
                 if (!process.waitFor(timeout.toSeconds(), TimeUnit.SECONDS)) {
                     process.descendants().forEach(p -> p.destroyForcibly());
                     process.destroyForcibly();
-                    throw new StageException("build timed out after " + timeout);
+                    throw new TransientStageException("build timed out after " + timeout);
                 }
                 String output = new String(Files.readAllBytes(log.toPath()), StandardCharsets.UTF_8);
                 String tail = output.substring(Math.max(0, output.length() - 3000));

@@ -1,7 +1,6 @@
 package org.sdlcagents.agents.llm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.List;
@@ -50,6 +49,10 @@ class ResilientChatModelTest {
         };
     }
 
+    private static long count(String type) {
+        return LlmFallbacks.drain().stream().filter(n -> n.type().equals(type)).count();
+    }
+
     private static String text(ChatModel model) {
         return model.call(new Prompt("hi")).getResult().getOutput().getText();
     }
@@ -61,7 +64,7 @@ class ResilientChatModelTest {
 
         assertEquals("real", text(model));
         assertEquals(3, primaryCalls.get());
-        assertTrue(LlmFallbacks.drain().isEmpty());
+        assertEquals(2, count(LlmFallbacks.ATTEMPT_FAILED), "both failed attempts are noted, no fallback");
     }
 
     @Test
@@ -76,6 +79,9 @@ class ResilientChatModelTest {
         assertEquals(4, primaryCalls.get());
         assertEquals("mock", text(model));
         assertEquals(4, primaryCalls.get());
-        assertEquals(3, LlmFallbacks.drain().size(), "every fallback is recorded for the audit log");
+        List<LlmFallbacks.Note> notes = LlmFallbacks.drain();
+        assertEquals(3, notes.stream().filter(n -> n.type().equals(LlmFallbacks.FALLBACK)).count(),
+                "every fallback is recorded for the audit log");
+        assertEquals(1, notes.stream().filter(n -> n.type().equals(LlmFallbacks.CIRCUIT_OPENED)).count());
     }
 }

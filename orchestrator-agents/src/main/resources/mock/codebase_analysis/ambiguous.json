@@ -1,0 +1,5 @@
+{
+  "summary": "MOCK: target validation and code generation are the places where link security is decided.",
+  "impactedFiles": ["src/main/java/org/sdlcagents/urlshortener/UrlValidator.java", "src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java", "src/main/java/org/sdlcagents/urlshortener/LinkService.java", "README.md"],
+  "risks": ["Stricter validation rejects targets that were accepted before"]
+}

@@ -1,0 +1,6 @@
+{
+  "version": "1.0.1",
+  "highlights": ["MOCK: internal link targets are rejected", "Generated codes have 10 characters"],
+  "rollbackPlan": "Redeploy 1.0.0; no data or schema change, both code lengths resolve.",
+  "risks": ["Host names are not resolved", "No authentication"]
+}

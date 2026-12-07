@@ -2,6 +2,7 @@ package org.sdlcagents.app.workflow;
 
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -9,7 +10,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 
-import org.sdlcagents.agents.mock.MockTemplates;
+import org.sdlcagents.agents.analysis.ExistingProject;
+import org.sdlcagents.agents.fault.Fault;
+import org.sdlcagents.agents.support.WorkspaceHash;
 import org.sdlcagents.app.config.SdlcProperties;
 import org.sdlcagents.app.persistence.RunEntity;
 import org.sdlcagents.app.persistence.RunRepository;
@@ -27,6 +30,7 @@ import org.sdlcagents.core.engine.StageRecord;
 import org.sdlcagents.core.engine.StageStatus;
 import org.sdlcagents.core.engine.WorkflowSnapshot;
 import org.sdlcagents.core.engine.WorkflowStateStore;
+import org.sdlcagents.core.workspace.Workspace;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,6 +45,8 @@ public class WorkflowService {
 
     private static final Logger LOG = LoggerFactory.getLogger(WorkflowService.class);
     private static final Set<String> SCENARIOS = Set.of("greenfield", "brownfield", "ambiguous");
+    /** Scenarios that change existing code; their workspace starts as a copy of url-shortener/. */
+    private static final Set<String> CHANGES_EXISTING = Set.of("brownfield", "ambiguous");
 
     private final SdlcProperties properties;
     private final KillSwitch killSwitch;
@@ -69,13 +75,20 @@ public class WorkflowService {
 
     /** Creates a run and executes it until it completes, fails, or needs a human. */
     public RunView start(String scenario, String requirement, boolean autoApprove) {
-        String runId = create(scenario, requirement, autoApprove);
+        String runId = create(scenario, requirement, autoApprove, null);
+        claim(runId);
+        return executeClaimed(runId, Map.of());
+    }
+
+    /** A brownfield run with one injected fault. Drills are run from the command line only. */
+    public RunView startDrill(Fault fault, String requirement) {
+        String runId = create("brownfield", requirement, true, fault);
         claim(runId);
         return executeClaimed(runId, Map.of());
     }
 
     public String startInBackground(String scenario, String requirement, boolean autoApprove) {
-        String runId = create(scenario, requirement, autoApprove);
+        String runId = create(scenario, requirement, autoApprove, null);
         claim(runId);
         submit(runId, Map.of());
         return runId;
@@ -95,19 +108,35 @@ public class WorkflowService {
     /** Records a human decision on a pending checkpoint. Resume the run to act on it. */
     public ApprovalRecord decide(String runId, String checkpoint, ApprovalDecision decision, String approver,
                                  String note) {
+        ApprovalRecord record = gateway(runId).decidePending(checkpoint, decision, approver, note);
+        auditDecision(runId, record);
+        return record;
+    }
+
+    /** The same for a decision a demo script makes: recorded as automatic, never as a human one. */
+    public ApprovalRecord decideScripted(String runId, String checkpoint, ApprovalDecision decision, String approver,
+                                         String note) {
+        ApprovalRecord record = gateway(runId).decidePendingScripted(checkpoint, decision, approver, note);
+        auditDecision(runId, record);
+        return record;
+    }
+
+    private ApprovalGateway gateway(String runId) {
         find(runId);
         if (executing.contains(runId)) {
             throw new IllegalStateException("run " + runId + " is still executing; decide when it has paused");
         }
-        ApprovalRecord record = new ApprovalGateway(runId, approvals).decidePending(checkpoint, decision, approver, note);
+        return new ApprovalGateway(runId, approvals);
+    }
+
+    private void auditDecision(String runId, ApprovalRecord record) {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("checkpoint", checkpoint);
-        data.put("decision", decision.name());
-        data.put("auto_approved", false);
+        data.put("checkpoint", record.checkpoint());
+        data.put("decision", record.decision().name());
+        data.put("auto_approved", record.autoApproved());
         data.put("note", record.note());
         data.put("evidence_hash", record.evidenceHash());
-        audits.of(runId).record("approval", null, approver, data);
-        return record;
+        audits.of(runId).record("approval", null, record.approver(), data);
     }
 
     /** Operator safe-stop: no new stage starts, and approvals do not continue the run until it is resumed. */
@@ -163,7 +192,7 @@ public class WorkflowService {
                 stages, waiting);
     }
 
-    private String create(String scenario, String requirement, boolean autoApprove) {
+    private String create(String scenario, String requirement, boolean autoApprove, Fault fault) {
         if (scenario == null || !SCENARIOS.contains(scenario)) {
             throw new IllegalArgumentException("unknown scenario " + scenario + ", expected one of " + SCENARIOS);
         }
@@ -172,11 +201,21 @@ public class WorkflowService {
         }
         String runId = scenario + "-" + UUID.randomUUID().toString().substring(0, 8);
         Path runDir = properties.runsPath().resolve(runId).toAbsolutePath();
-        if (scenario.equals("brownfield")) {
-            MockTemplates.seedBrownfield(runDir.resolve("workspace"));
+        if (CHANGES_EXISTING.contains(scenario)) {
+            seed(runId, runDir.resolve("workspace"));
         }
-        runs.save(new RunEntity(runId, scenario, requirement, runDir.toString(), autoApprove));
+        runs.save(new RunEntity(runId, scenario, requirement, runDir.toString(), autoApprove,
+                fault == null ? null : fault.id()));
         return runId;
+    }
+
+    private void seed(String runId, Path workspace) {
+        List<String> files = ExistingProject.copyInto(properties.existingProject(), workspace);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("source", "url-shortener");
+        data.put("files", files.size());
+        data.put("workspace_hash", WorkspaceHash.of(new Workspace(workspace)));
+        audits.of(runId).record("workspace_seeded", null, "orchestrator", data);
     }
 
     private RunEntity find(String runId) {

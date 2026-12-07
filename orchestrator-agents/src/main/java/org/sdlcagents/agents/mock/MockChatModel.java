@@ -25,6 +25,8 @@ import org.springframework.ai.chat.prompt.Prompt;
 public final class MockChatModel implements ChatModel {
 
     private static final Pattern MARKER = Pattern.compile("\\[agent:([a-z_]+)] \\[scenario:([a-z_]+)]");
+    /** The one revised product-owner answer the fixtures know: longer codes. */
+    private static final Pattern REVISED = Pattern.compile("(?m)^Answer code_length: 10\\b");
 
     @Override
     public ChatResponse call(Prompt prompt) {
@@ -32,7 +34,7 @@ public final class MockChatModel implements ChatModel {
         if (!m.find()) {
             throw new IllegalStateException("mock model: prompt has no [agent:..] [scenario:..] marker");
         }
-        String resource = "/mock/" + m.group(1) + "/" + m.group(2) + ".json";
+        String resource = resource(m.group(1), m.group(2), prompt);
         try (InputStream in = MockChatModel.class.getResourceAsStream(resource)) {
             if (in == null) {
                 throw new IllegalStateException("mock model: no canned answer " + resource);
@@ -42,6 +44,15 @@ public final class MockChatModel implements ChatModel {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static String resource(String agent, String scenario, Prompt prompt) {
+        String base = "/mock/" + agent + "/" + scenario;
+        if (REVISED.matcher(prompt.getSystemMessage().getText()).find()
+                && MockChatModel.class.getResource(base + "_revised.json") != null) {
+            return base + "_revised.json";
+        }
+        return base + ".json";
     }
 
     @SuppressWarnings("unchecked")

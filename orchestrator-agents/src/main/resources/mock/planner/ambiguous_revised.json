@@ -1,0 +1,11 @@
+{
+  "summary": "Reject internal link targets and lengthen codes. No protected paths, no new dependencies.",
+  "tasks": [
+    {"id": "T1", "title": "Reject internal targets", "deps": [], "files": ["src/main/java/org/sdlcagents/urlshortener/UrlValidator.java"]},
+    {"id": "T2", "title": "10-character codes", "deps": [], "files": ["src/main/java/org/sdlcagents/urlshortener/CodeGenerator.java"]},
+    {"id": "T3", "title": "Tests for rejected targets and code length", "deps": ["T1", "T2"], "files": ["src/test/java/org/sdlcagents/urlshortener/LinkServiceTest.java"]},
+    {"id": "T4", "title": "Document the changes", "deps": ["T1", "T2"], "files": ["README.md"]}
+  ],
+  "protectedPaths": [],
+  "newDependencies": []
+}

@@ -10,6 +10,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
+import org.sdlcagents.agents.analysis.ExistingProject;
 import org.sdlcagents.agents.observe.SpanTagFilter;
 import org.sdlcagents.agents.testing.BuildRunner;
 import org.sdlcagents.core.approval.ApprovalGateway;
@@ -43,6 +44,8 @@ final class SdlcRun {
     final InMemoryAuditStore auditStore = new InMemoryAuditStore();
     final List<Observation.Context> spans = new CopyOnWriteArrayList<>();
     final InMemoryApprovalStore approvalStore = new InMemoryApprovalStore();
+    final InMemoryWorkflowStateStore stateStore = new InMemoryWorkflowStateStore();
+    Map<String, String> answers = Map.of();
     Map<String, ApprovalRecord> standing = PreApprovals.load(Path.of("..", "policy", "approvals.demo.json"));
     WorkflowContext ctx;
     WorkflowEngine engine;
@@ -72,9 +75,14 @@ final class SdlcRun {
         ctx = new WorkflowContext(RUN_ID, scenario, requirement, dir.resolve("run"), new WorkflowServices(
                 policy, approvals, audit, new RunMetrics(new SimpleMeterRegistry(), scenario), writer));
         SdlcGraph graph = new SdlcGraph(ChatClient.create(model, observations), builds, policy, observations);
-        engine = new WorkflowEngine(graph.create(), ctx, Map.of(), new InMemoryWorkflowStateStore(), new KillSwitch(),
+        ctx.putAnswers(answers);
+        engine = new WorkflowEngine(graph.create(), ctx, Map.of(), stateStore, new KillSwitch(),
                 EngineSettings.defaults().withInitialBackoff(Duration.ofMillis(1)));
         return engine.run();
+    }
+
+    void seedFromUrlShortener() {
+        ExistingProject.copyInto(Path.of("..", "url-shortener"), workspace());
     }
 
     Path workspace() {

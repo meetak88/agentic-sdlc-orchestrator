@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.sdlcagents.agents.llm.ResilientChatModel;
 import org.sdlcagents.agents.mock.MockChatModel;
-import org.sdlcagents.agents.mock.MockTemplates;
 import org.sdlcagents.agents.observe.ObservedAgent;
 import org.sdlcagents.agents.testing.BuildResult;
 import org.sdlcagents.agents.testing.BuildRunner;
@@ -87,7 +86,7 @@ class SdlcScenarioTest {
     @Test
     void brownfieldAnalysesTheCodeAddsExpiryAndFixesTheAliasBug() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        MockTemplates.seedBrownfield(run.workspace());
+        run.seedFromUrlShortener();
 
         RunStatus status = run.run("brownfield", requirement("brownfield"), new MockChatModel(), maven());
 
@@ -120,7 +119,7 @@ class SdlcScenarioTest {
     @Test
     void failingTestsLoopBackThreeTimesThenRollBack() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        MockTemplates.seedBrownfield(run.workspace());
+        run.seedFromUrlShortener();
         String original = Files.readString(run.workspace().resolve(SERVICE));
         List<String> goals = new ArrayList<>();
 
@@ -139,7 +138,7 @@ class SdlcScenarioTest {
     @Test
     void aProposedEditThatBreaksPolicyNeverReachesTheDisk() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        MockTemplates.seedBrownfield(run.workspace());
+        run.seedFromUrlShortener();
         String original = Files.readString(run.workspace().resolve(SERVICE));
         ChatModel mock = new MockChatModel();
         String evil = "{\"notes\":\"x\",\"edits\":[{\"path\":\"" + SERVICE + "\",\"op\":\"APPEND\","
@@ -166,7 +165,7 @@ class SdlcScenarioTest {
     @Test
     void releaseApprovalSaysWhenStagesWereAnsweredByTheMockFallback() throws IOException {
         SdlcRun run = new SdlcRun(dir);
-        MockTemplates.seedBrownfield(run.workspace());
+        run.seedFromUrlShortener();
         run.standing = Map.of("design_approval", run.standing.get("design_approval"));
         ChatModel mock = new MockChatModel();
         ChatModel providerDownForDesign = new ChatModel() {

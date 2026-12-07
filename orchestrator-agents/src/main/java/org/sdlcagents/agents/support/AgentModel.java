@@ -15,7 +15,7 @@ public final class AgentModel {
 
     /** A failed or unparseable answer is transient: the engine may retry the stage. */
     public <T> T ask(String agent, WorkflowContext ctx, String instructions, String request, Class<T> type) {
-        String system = "[agent:" + agent + "] [scenario:" + ctx.scenario() + "]\n" + instructions;
+        String system = "[agent:" + agent + "] [scenario:" + ctx.scenario() + "]\n" + instructions + Answers.block(ctx);
         T answer;
         try {
             answer = chat.prompt()

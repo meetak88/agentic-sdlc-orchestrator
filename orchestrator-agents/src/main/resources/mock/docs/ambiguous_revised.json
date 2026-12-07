@@ -1,0 +1,4 @@
+{
+  "notes": "MOCK: readme states what is rejected and the code length.",
+  "edits": [{"path": "README.md", "op": "REPLACE", "findTemplate": "v1/README.md", "contentTemplate": "secure_long/README.md"}]
+}

@@ -1,0 +1,12 @@
+{
+  "overview": "MOCK: reject private, loopback and link-local targets. No authentication, codes stay at 7 characters.",
+  "components": [
+    {"name": "UrlValidator", "responsibility": "Reject internal targets", "covers": ["FR-1"]}
+  ],
+  "apiChanges": ["POST /api/v1/links now returns 400 for internal targets"],
+  "dataChanges": [],
+  "decisions": [
+    {"decision": "Check address literals without resolving names", "reason": "No network call while creating a link", "alternatives": ["Resolve every host name"]}
+  ],
+  "risks": ["A public name can still resolve to an internal address"]
+}

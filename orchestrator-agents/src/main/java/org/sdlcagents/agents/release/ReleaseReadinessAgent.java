@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.sdlcagents.agents.support.AgentModel;
 import org.sdlcagents.agents.support.Outputs;
+import org.sdlcagents.agents.support.WorkspaceHash;
 import org.sdlcagents.agents.testing.BuildResult;
 import org.sdlcagents.agents.testing.BuildRunner;
 import org.sdlcagents.core.context.WorkflowContext;
@@ -79,6 +80,8 @@ public final class ReleaseReadinessAgent implements StageAgent {
         out.put("ready", ready);
         out.put("checklist", checklist.stream().map(c -> Outputs.of(c)).toList());
         out.put("changedFiles", changed);
+        // binds release_approval to the code: the same line counts must not carry an approval to new content
+        out.put("workspaceHash", WorkspaceHash.of(ctx.services().writer().workspace()));
         out.put("lineCoverage", build.lineCoverage());
         out.put("notes", Outputs.of(notes));
         return out;
